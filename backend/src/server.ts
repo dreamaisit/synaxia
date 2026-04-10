@@ -1,0 +1,50 @@
+import Fastify from 'fastify'
+import cors from '@fastify/cors'
+
+import supabasePlugin from './plugins/supabase.js'
+import authPlugin from './plugins/auth.js'
+
+import paroquiasRoutes from './routes/paroquias.js'
+import membrosRoutes from './routes/membros.js'
+import ministeriosRoutes from './routes/ministerios.js'
+import escalasRoutes from './routes/escalas.js'
+import webhooksRoutes from './routes/webhooks.js'
+
+export async function buildServer() {
+  const fastify = Fastify({
+    logger: {
+      level: process.env.LOG_LEVEL ?? 'info',
+    },
+  })
+
+  // CORS
+  await fastify.register(cors, {
+    origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+    credentials: true,
+  })
+
+  // Plugins internos (ordem importa: supabase antes de auth)
+  await fastify.register(supabasePlugin)
+  await fastify.register(authPlugin)
+
+  // Rotas
+  await fastify.register(paroquiasRoutes, { prefix: '/api/paroquias' })
+  await fastify.register(membrosRoutes, { prefix: '/api/membros' })
+  await fastify.register(ministeriosRoutes, { prefix: '/api/ministerios' })
+  await fastify.register(escalasRoutes, { prefix: '/api/escalas' })
+  await fastify.register(webhooksRoutes, { prefix: '/webhooks' })
+
+  // Health check
+  fastify.get('/health', async () => ({ status: 'ok' }))
+
+  return fastify
+}
+
+// Ponto de entrada
+if (process.env.NODE_ENV !== 'test') {
+  const server = await buildServer()
+  await server.listen({
+    port: Number(process.env.PORT ?? 3001),
+    host: '0.0.0.0',
+  })
+}
