@@ -2,3 +2,12 @@ node_modules/
 dist/
 .env
 *.env.local
+
+# Sessão Baileys — ignora arquivos de autenticação (tokens WhatsApp)
+# mas mantém a estrutura de diretórios via .gitkeep
+sessions/baileys/creds.json
+sessions/baileys/*.json
+sessions/baileys/pre-key-*/
+sessions/baileys/session-*/
+sessions/baileys/sender-key-*/
+sessions/baileys/app-state-*/

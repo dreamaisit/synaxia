@@ -13,6 +13,7 @@ import webhooksRoutes from './routes/webhooks.js'
 import dashboardRoutes from './routes/dashboard.js'
 import excecoesRoutes from './routes/excecoes.js'
 import ciclosRoutes from './routes/ciclos.js'
+import { setMessagingImpl } from './messaging/index.js'
 
 export async function buildServer() {
   const fastify = Fastify({
@@ -54,4 +55,18 @@ if (process.env.NODE_ENV !== 'test') {
     port: Number(process.env.PORT ?? 3001),
     host: '0.0.0.0',
   })
+
+  // Inicializa Baileys apenas quando WHATSAPP_ENABLED=true.
+  // Import dinâmico garante que o módulo baileys.ts (e suas dependências pesadas)
+  // não sejam carregados quando WhatsApp está desabilitado.
+  // A inicialização é não-bloqueante — o servidor HTTP já está respondendo.
+  if (process.env.WHATSAPP_ENABLED === 'true') {
+    import('./messaging/baileys.js').then(async ({ BaileysMessagingService }) => {
+      const baileys = new BaileysMessagingService()
+      await baileys.initialize('./sessions/baileys')
+      setMessagingImpl(baileys)
+    }).catch((err) => {
+      server.log.error({ err }, '[Baileys] Falha ao inicializar — usando MockMessagingService como fallback')
+    })
+  }
 }
