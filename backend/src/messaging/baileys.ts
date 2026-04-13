@@ -25,6 +25,9 @@ export class BaileysMessagingService implements MessagingService {
     const sock = makeWASocket({
       version,
       auth: state,
+      // Aumenta o tempo de espera do handshake para 60s.
+      // O padrão de 20s pode expirar antes do usuário escanear o QR.
+      connectTimeoutMs: 60_000,
       // Desabilita logs verbosos do Baileys no console
       logger: {
         level: 'silent',
@@ -47,6 +50,7 @@ export class BaileysMessagingService implements MessagingService {
 
       if (qr) {
         qrcode.generate(qr, { small: true })
+        console.log(`[Baileys] Novo QR gerado às ${new Date().toLocaleTimeString()}`)
         console.log('[Baileys] Escaneie o QR Code acima com o WhatsApp da paróquia.')
       }
 
