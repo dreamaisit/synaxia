@@ -22,16 +22,17 @@ type Props = {
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 const TIPO_LABEL: Record<string, string> = {
-  dia_semana_fixo: 'Dia da semana fixo',
-  dia_mes_fixo:    'Dia do mês fixo',
-  periodo:         'Período',
+  dia_semana:            'Dia da semana fixo',
+  dia_mes:               'Dia do mês fixo',
+  ultimo_dia_semana_mes: 'Último dia da semana no mês',
 }
 
 function descricaoExcecao(exc: Excecao): string {
-  if (exc.tipo === 'dia_semana_fixo' && exc.dia_semana !== null) {
-    return `Todo(a) ${DIAS_SEMANA[exc.dia_semana]}`
+  if ((exc.tipo === 'dia_semana' || exc.tipo === 'ultimo_dia_semana_mes') && exc.dia_semana !== null) {
+    const prefixo = exc.tipo === 'ultimo_dia_semana_mes' ? 'Última' : 'Todo(a)'
+    return `${prefixo} ${DIAS_SEMANA[exc.dia_semana]}`
   }
-  if (exc.tipo === 'dia_mes_fixo' && exc.dia_mes !== null) {
+  if (exc.tipo === 'dia_mes' && exc.dia_mes !== null) {
     return `Todo dia ${exc.dia_mes} do mês`
   }
   return exc.descricao ?? '—'
@@ -47,7 +48,7 @@ export default function ExcecoesRecorrentes({
     criarExcecaoAction,
     null,
   )
-  const [tipo, setTipo] = useState<string>('dia_semana_fixo')
+  const [tipo, setTipo] = useState<string>('dia_semana')
   const [removendo, setRemovendo] = useState<string | null>(null)
 
   async function handleRemover(excecaoId: string) {
@@ -112,14 +113,14 @@ export default function ExcecoesRecorrentes({
             className="block w-full max-w-xs rounded-md border border-gray-300 px-3 py-2
                        text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
-            <option value="dia_semana_fixo">Dia da semana fixo</option>
-            <option value="dia_mes_fixo">Dia do mês fixo</option>
-            <option value="periodo">Período (descrição livre)</option>
+            <option value="dia_semana">Dia da semana fixo</option>
+            <option value="dia_mes">Dia do mês fixo</option>
+            <option value="ultimo_dia_semana_mes">Último dia da semana no mês</option>
           </select>
         </div>
 
         {/* Dia da semana */}
-        {tipo === 'dia_semana_fixo' && (
+        {(tipo === 'dia_semana' || tipo === 'ultimo_dia_semana_mes') && (
           <div>
             <label htmlFor="dia_semana" className="block text-xs text-gray-600 mb-1">
               Dia da semana
@@ -140,7 +141,7 @@ export default function ExcecoesRecorrentes({
         )}
 
         {/* Dia do mês */}
-        {tipo === 'dia_mes_fixo' && (
+        {tipo === 'dia_mes' && (
           <div>
             <label htmlFor="dia_mes" className="block text-xs text-gray-600 mb-1">
               Dia do mês (1–31)

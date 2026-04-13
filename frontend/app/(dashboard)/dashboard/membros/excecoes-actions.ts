@@ -10,14 +10,15 @@ export async function criarExcecao(
   _prev: ExcecaoState,
   formData: FormData,
 ): Promise<ExcecaoState> {
-  const tipo      = formData.get('tipo')      as string
+  const tipo      = formData.get('tipo')       as string
   const diaSemana = formData.get('dia_semana') as string | null
   const diaMes    = formData.get('dia_mes')    as string | null
-  const descricao = (formData.get('descricao') as string) || null
+  const descricao = (formData.get('descricao') as string).trim() || undefined
 
-  const body: Record<string, unknown> = { tipo, descricao }
-  if (diaSemana) body.dia_semana = Number(diaSemana)
-  if (diaMes)    body.dia_mes    = Number(diaMes)
+  const body: Record<string, unknown> = { tipo }
+  if (descricao)  body.descricao  = descricao
+  if (diaSemana !== null && diaSemana !== '') body.dia_semana = Number(diaSemana)
+  if (diaMes    !== null && diaMes    !== '') body.dia_mes    = Number(diaMes)
 
   try {
     await apiFetch(`/api/excecoes/membro/${membroId}`, {
