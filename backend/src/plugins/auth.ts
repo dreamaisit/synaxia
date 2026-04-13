@@ -2,32 +2,43 @@ import fp from 'fastify-plugin'
 import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify'
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
-  await fastify.register(import('@fastify/jwt'), {
-    secret: process.env.SUPABASE_JWT_SECRET!,
-  })
-
+  // Sem registro de @fastify/jwt — validação delegada ao Supabase Auth.
+  // Funciona com JWT assimétrico (ECC P-256) e simétrico (HS256).
   fastify.decorate(
     'authenticate',
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
-        await request.jwtVerify()
+        const authHeader = request.headers.authorization
+        if (!authHeader?.startsWith('Bearer ')) {
+          return reply.status(401).send({ error: 'Não autorizado' })
+        }
 
-        // Opção B: extrai sub do JWT e busca paroquia_id na tabela usuarios
-        const payload = request.user as { sub: string }
+        const token = authHeader.slice(7)
 
-        const { data, error } = await request.supabase
+        // Valida o token via Supabase Auth (network call ao projeto Supabase)
+        const {
+          data: { user },
+          error,
+        } = await request.supabase.auth.getUser(token)
+
+        if (error || !user) {
+          return reply.status(401).send({ error: 'Não autorizado' })
+        }
+
+        // Opção B: busca paroquia_id na tabela usuarios com service role
+        const { data, error: dbError } = await request.supabase
           .from('usuarios')
           .select('paroquia_id')
-          .eq('id', payload.sub)
+          .eq('id', user.id)
           .single()
 
-        if (error || !data) {
+        if (dbError || !data) {
           return reply
             .status(403)
             .send({ error: 'Usuário não encontrado ou sem paróquia associada.' })
         }
 
-        request.usuarioId  = payload.sub
+        request.usuarioId  = user.id
         request.paroquiaId = data.paroquia_id
       } catch {
         reply.status(401).send({ error: 'Não autorizado' })
