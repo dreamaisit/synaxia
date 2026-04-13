@@ -31,6 +31,8 @@ const membrosRoutes: FastifyPluginAsync = async (fastify) => {
       ministerio_id?: string
     }
 
+    const SELECT = 'id, nome, whatsapp, email, ativo, created_at, membro_ministerio(ministerios(id, nome, tipo))'
+
     // Se filtrado por ministério, busca via junction table
     if (ministerio_id) {
       const { data: junc, error: jError } = await request.supabase
@@ -45,7 +47,7 @@ const membrosRoutes: FastifyPluginAsync = async (fastify) => {
 
       let query = request.supabase
         .from('membros')
-        .select('id, nome, whatsapp, email, ativo, created_at')
+        .select(SELECT)
         .eq('paroquia_id', request.paroquiaId)
         .in('id', ids)
         .order('nome')
@@ -55,13 +57,16 @@ const membrosRoutes: FastifyPluginAsync = async (fastify) => {
 
       const { data, error } = await query
       if (error) throw error
-      return data ?? []
+      return (data ?? []).map(({ membro_ministerio, ...m }) => ({
+        ...m,
+        ministerios: (membro_ministerio ?? []).map((mm) => mm.ministerios).filter(Boolean),
+      }))
     }
 
     // Sem filtro de ministério
     let query = request.supabase
       .from('membros')
-      .select('id, nome, whatsapp, email, ativo, created_at')
+      .select(SELECT)
       .eq('paroquia_id', request.paroquiaId)
       .order('nome')
 
@@ -70,7 +75,10 @@ const membrosRoutes: FastifyPluginAsync = async (fastify) => {
 
     const { data, error } = await query
     if (error) throw error
-    return data ?? []
+    return (data ?? []).map(({ membro_ministerio, ...m }) => ({
+      ...m,
+      ministerios: (membro_ministerio ?? []).map((mm) => mm.ministerios).filter(Boolean),
+    }))
   })
 
   // ── POST / ────────────────────────────────────────────────────────

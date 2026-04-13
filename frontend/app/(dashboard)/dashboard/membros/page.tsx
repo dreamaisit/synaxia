@@ -40,7 +40,7 @@ export default async function MembrosPage({
   const membrosFiltrados = membros.filter((m) => {
     if (!mostrarInativos && !m.ativo) return false
     if (mostrarInativos && m.ativo) return false
-    if (ministerioFiltro && !m.ministerios.some((min) => min.id === ministerioFiltro)) return false
+    if (ministerioFiltro && !(m.ministerios ?? []).some((min) => min.id === ministerioFiltro)) return false
     return true
   })
 
@@ -149,11 +149,11 @@ export default async function MembrosPage({
                   <td className="px-4 py-3 font-medium text-gray-900">{m.nome}</td>
                   <td className="px-4 py-3 text-gray-600 font-mono text-xs">{m.whatsapp}</td>
                   <td className="px-4 py-3">
-                    {m.ministerios.length === 0 ? (
+                    {(m.ministerios ?? []).length === 0 ? (
                       <span className="text-gray-400 text-xs">—</span>
                     ) : (
                       <div className="flex flex-wrap gap-1">
-                        {m.ministerios.map((min) => (
+                        {(m.ministerios ?? []).map((min) => (
                           <span
                             key={min.id}
                             className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5
