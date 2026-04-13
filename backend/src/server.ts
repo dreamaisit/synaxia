@@ -11,6 +11,7 @@ import ministeriosRoutes from './routes/ministerios.js'
 import escalasRoutes from './routes/escalas.js'
 import webhooksRoutes from './routes/webhooks.js'
 import dashboardRoutes from './routes/dashboard.js'
+import excecoesRoutes from './routes/excecoes.js'
 
 export async function buildServer() {
   const fastify = Fastify({
@@ -35,6 +36,7 @@ export async function buildServer() {
   await fastify.register(ministeriosRoutes, { prefix: '/api/ministerios' })
   await fastify.register(escalasRoutes,   { prefix: '/api/escalas' })
   await fastify.register(dashboardRoutes, { prefix: '/api/dashboard' })
+  await fastify.register(excecoesRoutes,  { prefix: '/api/excecoes' })
   await fastify.register(webhooksRoutes,  { prefix: '/webhooks' })
 
   // Health check
