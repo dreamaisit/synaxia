@@ -78,4 +78,56 @@ describe('Backend — rotas base', () => {
     })
     expect(res.statusCode).toBe(401)
   })
+
+  // ------------------------------------------------------------------
+  it('POST /api/ministerios sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/ministerios',
+      payload: { nome: 'Teste', tipo: 'coral' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /api/ministerios com token malformado → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/ministerios',
+      headers: { authorization: 'Bearer token.invalido.aqui' },
+      payload: { nome: 'Teste', tipo: 'coral' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /api/membros sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/membros',
+      payload: { nome: 'Maria', whatsapp: '5511999999999' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /api/membros com token malformado → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/membros',
+      headers: { authorization: 'Bearer token.invalido.aqui' },
+      payload: { nome: 'Maria', whatsapp: '5511999999999' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /api/excecoes/membro/qualquer-id sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/excecoes/membro/00000000-0000-0000-0000-000000000000',
+      payload: { tipo: 'dia_semana_fixo', dia_semana: 2 },
+    })
+    expect(res.statusCode).toBe(401)
+  })
 })
