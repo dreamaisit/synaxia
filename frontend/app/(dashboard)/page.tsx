@@ -1,8 +1,104 @@
-export default function DashboardPage() {
+import { apiFetch } from '@/lib/api'
+import PainelIndicadores from '@/components/dashboard/PainelIndicadores'
+import StatusBarCiclo from '@/components/dashboard/StatusBarCiclo'
+import CardCobertura from '@/components/dashboard/CardCobertura'
+import TabelaCelebracoes from '@/components/dashboard/TabelaCelebracoes'
+
+type DashboardData = {
+  ciclo_ativo: {
+    id: string
+    nome: string
+    status: string
+    data_inicio: string
+    data_fim: string
+    deadline_disponibilidade: string
+    percentual_cobertura: number
+  } | null
+  ministerios: Array<{
+    id: string
+    nome: string
+    tipo: string
+    membros_ativos: number
+    taxa_resposta: number
+    cobertura: 'verde' | 'amarelo' | 'vermelho'
+  }>
+  celebracoes_proximas: Array<{
+    id: string
+    data: string
+    horario: string
+    tipo_missa: string | null
+    ministerio_nome: string
+    confirmados: number
+    pendentes: number
+    total_escala: number
+  }>
+  indicadores: {
+    membros_ativos: number
+    taxa_resposta_geral: number
+    total_confirmados: number
+    ciclos_publicados_ano: number
+  }
+}
+
+const EMPTY_DATA: DashboardData = {
+  ciclo_ativo: null,
+  ministerios: [],
+  celebracoes_proximas: [],
+  indicadores: {
+    membros_ativos: 0,
+    taxa_resposta_geral: 0,
+    total_confirmados: 0,
+    ciclos_publicados_ano: 0,
+  },
+}
+
+export default async function DashboardPage() {
+  let data: DashboardData = EMPTY_DATA
+
+  try {
+    data = await apiFetch<DashboardData>('/api/dashboard')
+  } catch (err) {
+    // Backend indisponível ou erro inesperado → exibe estado vazio
+    // O erro é logado mas não derruba a página
+    console.error('[dashboard] falha ao buscar dados:', err)
+  }
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-      <p className="mt-2 text-gray-500">Bem-vindo ao Synaxia.</p>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Cabeçalho */}
+      <div>
+        <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+        <p className="mt-0.5 text-sm text-gray-500">
+          Visão geral da paróquia
+        </p>
+      </div>
+
+      {/* Ciclo ativo */}
+      <StatusBarCiclo ciclo={data.ciclo_ativo} />
+
+      {/* KPIs */}
+      <PainelIndicadores indicadores={data.indicadores} />
+
+      {/* Cards por ministério */}
+      <section aria-label="Ministérios">
+        <h2 className="mb-3 text-sm font-semibold text-gray-700">
+          Ministérios
+        </h2>
+        {data.ministerios.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-8 text-center text-sm text-gray-400">
+            Nenhum ministério cadastrado.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.ministerios.map((ministerio) => (
+              <CardCobertura key={ministerio.id} ministerio={ministerio} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Próximas celebrações */}
+      <TabelaCelebracoes celebracoes={data.celebracoes_proximas} />
     </div>
   )
 }

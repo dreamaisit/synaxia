@@ -62,4 +62,20 @@ describe('Backend — rotas base', () => {
     expect(res.statusCode).toBe(200)
     expect(res.json()).toEqual({ ok: true })
   })
+
+  // ------------------------------------------------------------------
+  it('GET /api/dashboard sem Authorization → 401', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/dashboard' })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /api/dashboard com token malformado → 401', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/dashboard',
+      headers: { authorization: 'Bearer token.invalido.aqui' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
 })
