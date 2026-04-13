@@ -5,6 +5,7 @@ import makeWASocket, {
   type WASocket,
 } from '@whiskeysockets/baileys'
 import { Boom } from '@hapi/boom'
+import qrcode from 'qrcode-terminal'
 import type { MessagingService } from './index.js'
 import { processarMensagemInbound } from '../services/disponibilidadeService.js'
 
@@ -23,8 +24,7 @@ export class BaileysMessagingService implements MessagingService {
 
     const sock = makeWASocket({
       version,
-      auth:               state,
-      printQRInTerminal:  true,
+      auth: state,
       // Desabilita logs verbosos do Baileys no console
       logger: {
         level: 'silent',
@@ -46,7 +46,8 @@ export class BaileysMessagingService implements MessagingService {
       const { connection, lastDisconnect, qr } = update
 
       if (qr) {
-        console.log('\n[Baileys] Escaneie o QR Code acima com o WhatsApp da paróquia.\n')
+        qrcode.generate(qr, { small: true })
+        console.log('[Baileys] Escaneie o QR Code acima com o WhatsApp da paróquia.')
       }
 
       if (connection === 'open') {
