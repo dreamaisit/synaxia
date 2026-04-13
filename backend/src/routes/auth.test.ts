@@ -1,0 +1,65 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+import { buildServer } from '../server.js'
+
+// Variáveis de ambiente mínimas para o servidor subir em modo teste
+// (sem conexão real com Supabase ou banco)
+process.env.SUPABASE_URL            = 'https://test.supabase.co'
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key-longa-o-suficiente'
+process.env.SUPABASE_JWT_SECRET     = 'test-jwt-secret-para-vitest-com-tamanho-adequado'
+process.env.NODE_ENV                = 'test'
+
+describe('Backend — rotas base', () => {
+  let app: FastifyInstance
+
+  beforeAll(async () => {
+    app = await buildServer()
+    await app.ready()
+  })
+
+  afterAll(async () => {
+    await app.close()
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /health → 200', async () => {
+    const res = await app.inject({ method: 'GET', url: '/health' })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ status: 'ok' })
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /api/membros sem Authorization → 401', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/membros' })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /api/membros com token malformado → 401', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/api/membros',
+      headers: { authorization: 'Bearer token.invalido.aqui' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /api/escalas sem Authorization → 401', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/escalas' })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('GET /api/ministerios sem Authorization → 401', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/ministerios' })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /webhooks/whatsapp → 200 (rota pública)', async () => {
+    const res = await app.inject({ method: 'POST', url: '/webhooks/whatsapp' })
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ ok: true })
+  })
+})

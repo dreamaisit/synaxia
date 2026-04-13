@@ -2,30 +2,33 @@ import fp from 'fastify-plugin'
 import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from 'fastify'
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
-  // Registra @fastify/jwt usando o segredo JWT do Supabase
   await fastify.register(import('@fastify/jwt'), {
     secret: process.env.SUPABASE_JWT_SECRET!,
   })
 
-  // Decorator reutilizável nas rotas protegidas: fastify.authenticate
   fastify.decorate(
     'authenticate',
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         await request.jwtVerify()
 
-        // O JWT do Supabase carrega sub (usuário) e paroquia_id (custom claim)
-        const payload = request.user as {
-          sub: string
-          paroquia_id: string
+        // Opção B: extrai sub do JWT e busca paroquia_id na tabela usuarios
+        const payload = request.user as { sub: string }
+
+        const { data, error } = await request.supabase
+          .from('usuarios')
+          .select('paroquia_id')
+          .eq('id', payload.sub)
+          .single()
+
+        if (error || !data) {
+          return reply
+            .status(403)
+            .send({ error: 'Usuário não encontrado ou sem paróquia associada.' })
         }
 
-        if (!payload.paroquia_id) {
-          return reply.status(403).send({ error: 'Token sem paroquia_id' })
-        }
-
-        request.usuarioId = payload.sub
-        request.paroquiaId = payload.paroquia_id
+        request.usuarioId  = payload.sub
+        request.paroquiaId = data.paroquia_id
       } catch {
         reply.status(401).send({ error: 'Não autorizado' })
       }
@@ -33,7 +36,6 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
   )
 }
 
-// Declara o decorator para o TypeScript reconhecer em FastifyInstance
 declare module 'fastify' {
   interface FastifyInstance {
     authenticate: (
