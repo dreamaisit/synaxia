@@ -130,4 +130,33 @@ describe('Backend — rotas base', () => {
     })
     expect(res.statusCode).toBe(401)
   })
+
+  // ------------------------------------------------------------------
+  it('POST /api/ciclos sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/ciclos',
+      payload: { nome: 'Ciclo Teste' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('POST /api/ciclos/:id/coleta sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/ciclos/00000000-0000-0000-0000-000000000000/coleta',
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('PATCH /api/ciclos/:id sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/ciclos/00000000-0000-0000-0000-000000000000',
+      payload: { status: 'fechado' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
 })

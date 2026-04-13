@@ -8,6 +8,7 @@ const navItems = [
   { href: '/dashboard',             label: 'Dashboard' },
   { href: '/dashboard/ministerios', label: 'Ministérios' },
   { href: '/dashboard/membros',     label: 'Membros' },
+  { href: '/dashboard/ciclos',      label: 'Ciclos' },
   { href: '/dashboard/escalas',     label: 'Escalas' },
 ]
 

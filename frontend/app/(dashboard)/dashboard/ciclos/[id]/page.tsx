@@ -1,0 +1,242 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { apiFetch } from '@/lib/api'
+import { fecharCiclo, dispararColeta, enviarLembrete } from '../actions'
+
+type Celebracao = {
+  id: string
+  data: string
+  horario: string
+  tipo_missa: string | null
+}
+
+type MembroResposta = {
+  id: string
+  nome: string
+  whatsapp: string
+  disponivel_para: number
+  total_celebracoes: number
+  mensagem_bruta: string | null
+}
+
+type MembroPendente = {
+  id: string
+  nome: string
+  whatsapp: string
+}
+
+type CicloDetalhe = {
+  id: string
+  ministerio_id: string
+  nome: string
+  data_inicio: string
+  data_fim: string
+  deadline_disponibilidade: string
+  status: string
+  celebracoes: Celebracao[]
+  responderam: MembroResposta[]
+  pendentes: MembroPendente[]
+}
+
+const STATUS_LABEL: Record<string, string> = {
+  rascunho:  'Rascunho',
+  coletando: 'Coletando respostas',
+  fechado:   'Fechado',
+  escalado:  'Escalado',
+  publicado: 'Publicado',
+}
+
+const STATUS_COLOR: Record<string, string> = {
+  rascunho:  'bg-gray-100 text-gray-600',
+  coletando: 'bg-yellow-100 text-yellow-800',
+  fechado:   'bg-blue-100 text-blue-800',
+  escalado:  'bg-purple-100 text-purple-800',
+  publicado: 'bg-green-100 text-green-800',
+}
+
+function formatarData(data: string) {
+  const [ano, mes, dia] = data.split('-')
+  return `${dia}/${mes}/${ano}`
+}
+
+function formatarHorario(horario: string) {
+  return horario.slice(0, 5)  // HH:MM
+}
+
+type Props = { params: Promise<{ id: string }> }
+
+export default async function CicloDetalhePage({ params }: Props) {
+  const { id } = await params
+
+  let ciclo: CicloDetalhe
+
+  try {
+    ciclo = await apiFetch<CicloDetalhe>(`/api/ciclos/${id}`)
+  } catch {
+    return notFound()
+  }
+
+  const coletarAction = dispararColeta.bind(null, id)
+  const lembreteAction = enviarLembrete.bind(null, id)
+  const fecharAction = fecharCiclo.bind(null, id)
+
+  const total = ciclo.responderam.length + ciclo.pendentes.length
+  const porcentagem = total > 0
+    ? Math.round((ciclo.responderam.length / total) * 100)
+    : 0
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Cabeçalho */}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">{ciclo.nome}</h1>
+          <p className="mt-0.5 text-sm text-gray-500">
+            {formatarData(ciclo.data_inicio)} → {formatarData(ciclo.data_fim)}
+            {' · '}Deadline: {formatarData(ciclo.deadline_disponibilidade.slice(0, 10))}
+          </p>
+        </div>
+        <span
+          className={[
+            'shrink-0 inline-flex items-center rounded-full px-3 py-1 text-xs font-medium',
+            STATUS_COLOR[ciclo.status] ?? 'bg-gray-100 text-gray-600',
+          ].join(' ')}
+        >
+          {STATUS_LABEL[ciclo.status] ?? ciclo.status}
+        </span>
+      </div>
+
+      {/* Celebrações */}
+      <div className="rounded-lg border border-gray-200 bg-white p-6">
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">
+          Celebrações ({ciclo.celebracoes.length})
+        </h2>
+        <ol className="space-y-2">
+          {ciclo.celebracoes.map((cel, i) => (
+            <li key={cel.id} className="flex items-center gap-3 text-sm text-gray-700">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full
+                               bg-blue-50 text-xs font-semibold text-blue-700">
+                {i + 1}
+              </span>
+              <span>
+                {formatarData(cel.data)} às {formatarHorario(cel.horario)}
+                {cel.tipo_missa && (
+                  <span className="text-gray-500"> — {cel.tipo_missa}</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* Ações */}
+      {(ciclo.status === 'rascunho' || ciclo.status === 'coletando') && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <h2 className="text-sm font-semibold text-gray-700 mb-4">Ações</h2>
+          <div className="flex flex-wrap gap-3">
+            {ciclo.status === 'rascunho' && (
+              <form action={coletarAction}>
+                <button
+                  type="submit"
+                  className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white
+                             shadow-sm hover:bg-blue-500"
+                >
+                  Disparar coleta via WhatsApp
+                </button>
+              </form>
+            )}
+            {ciclo.status === 'coletando' && (
+              <>
+                <form action={lembreteAction}>
+                  <button
+                    type="submit"
+                    className="rounded-md bg-yellow-500 px-4 py-2 text-sm font-semibold text-white
+                               shadow-sm hover:bg-yellow-400"
+                  >
+                    Enviar lembrete aos pendentes ({ciclo.pendentes.length})
+                  </button>
+                </form>
+                <form action={fecharAction}>
+                  <button
+                    type="submit"
+                    className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold
+                               text-gray-700 hover:bg-gray-50"
+                  >
+                    Fechar ciclo
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Progresso de respostas */}
+      {total > 0 && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-gray-700">Respostas</h2>
+            <span className="text-sm text-gray-500">
+              {ciclo.responderam.length}/{total} ({porcentagem}%)
+            </span>
+          </div>
+
+          {/* Barra de progresso */}
+          <div className="h-2 w-full rounded-full bg-gray-100 overflow-hidden">
+            <div
+              className="h-2 rounded-full bg-green-500 transition-all"
+              style={{ width: `${porcentagem}%` }}
+            />
+          </div>
+
+          {/* Responderam */}
+          {ciclo.responderam.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                Responderam
+              </p>
+              <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+                {ciclo.responderam.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between px-4 py-3">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{m.nome}</p>
+                      {m.mensagem_bruta && (
+                        <p className="text-xs text-gray-500 mt-0.5 truncate max-w-sm">
+                          &ldquo;{m.mensagem_bruta}&rdquo;
+                        </p>
+                      )}
+                    </div>
+                    <span className="text-xs text-gray-500 shrink-0 ml-3">
+                      {m.disponivel_para}/{m.total_celebracoes} celebrações
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Pendentes */}
+          {ciclo.pendentes.length > 0 && (
+            <div>
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
+                Aguardando resposta
+              </p>
+              <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+                {ciclo.pendentes.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between px-4 py-3">
+                    <p className="text-sm text-gray-700">{m.nome}</p>
+                    <span className="text-xs font-mono text-gray-400">{m.whatsapp}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      <Link href="/dashboard/ciclos" className="inline-block text-sm text-blue-600 hover:underline">
+        ← Voltar para ciclos
+      </Link>
+    </div>
+  )
+}
