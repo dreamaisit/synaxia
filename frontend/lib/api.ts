@@ -17,7 +17,9 @@ export async function apiFetch<T = unknown>(
   } = await supabase.auth.getSession()
 
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    // Só emite Content-Type quando há body — evita que Fastify rejeite
+    // requests sem payload (ex: POST /coleta, POST /lembrete).
+    ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers as Record<string, string> | undefined),
   }
 

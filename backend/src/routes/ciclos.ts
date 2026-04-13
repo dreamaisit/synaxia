@@ -86,6 +86,20 @@ function formatarMensagemColeta(
 // ── Rotas ─────────────────────────────────────────────────────────────────────
 
 const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
+  // Parser scoped: aceita body vazio (Content-Type: application/json sem payload)
+  // Fastify rejeita body vazio por padrão; endpoints como /coleta e /lembrete
+  // não precisam de body mas o cliente envia o header por convenção.
+  fastify.addContentTypeParser('application/json', { parseAs: 'string' }, (req, body, done) => {
+    if (!body) {
+      done(null, {})
+      return
+    }
+    try {
+      done(null, JSON.parse(body as string))
+    } catch {
+      done(new Error('JSON inválido no body da requisição'))
+    }
+  })
   // ── GET / ─────────────────────────────────────────────────────────────────
   fastify.get('/', { preHandler: [fastify.authenticate] }, async (request) => {
     const { ministerio_id } = request.query as { ministerio_id?: string }
