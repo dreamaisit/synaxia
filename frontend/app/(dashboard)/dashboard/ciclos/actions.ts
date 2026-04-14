@@ -72,3 +72,10 @@ export async function enviarLembrete(id: string): Promise<void> {
   await apiFetch(`/api/ciclos/${id}/lembrete`, { method: 'POST' }).catch(() => null)
   revalidatePath(`/dashboard/ciclos/${id}`)
 }
+
+// ── Gerar escala ───────────────────────────────────────────────────────────────
+export async function gerarEscala(id: string): Promise<void> {
+  await apiFetch(`/api/ciclos/${id}/gerar-escala`, { method: 'POST' })
+  revalidatePath(`/dashboard/ciclos/${id}`)
+  revalidatePath(`/dashboard/ciclos/${id}/escala`)
+}

@@ -2,6 +2,7 @@ import type { FastifyPluginAsync } from 'fastify'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { messaging } from '../messaging/index.js'
+import { gerarEscalaCiclo } from '../services/fairnessAlgorithm.js'
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -422,6 +423,82 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
       falhas:   erros.length,
       erros:    erros.length > 0 ? erros : undefined,
     }
+  })
+  // ── GET /:id/escala ───────────────────────────────────────────────────────
+  // Retorna a escala já gerada para o ciclo (para revisão)
+  fastify.get('/:id/escala', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+
+    const ciclo = await buscarCicloVerificado(request.supabase, id, request.paroquiaId)
+    if (!ciclo) return reply.status(404).send({ error: 'Ciclo não encontrado.' })
+
+    if (ciclo.status !== 'escalado' && ciclo.status !== 'publicado') {
+      return reply.status(409).send({
+        error: `Escala não disponível. Status atual: "${ciclo.status}".`,
+      })
+    }
+
+    // Busca celebrações para montar o mapa data/horário
+    const { data: celebracoes, error: celErr } = await request.supabase
+      .from('celebracoes')
+      .select('id, data, horario')
+      .eq('ciclo_id', id)
+      .order('data')
+      .order('horario')
+
+    if (celErr) throw celErr
+
+    const celMap = new Map((celebracoes ?? []).map((c) => [c.id, c]))
+
+    // Busca escalas do ciclo com dados do membro
+    const celebracaoIds = (celebracoes ?? []).map((c) => c.id)
+    const { data: escalas, error: escErr } = await request.supabase
+      .from('escalas')
+      .select('celebracao_id, membro_id, justificativa_algoritmo, membros(nome)')
+      .in('celebracao_id', celebracaoIds)
+
+    if (escErr) throw escErr
+
+    const escalaMap = new Map(
+      (escalas ?? []).map((e) => [e.celebracao_id, e]),
+    )
+
+    // Monta resultado no mesmo formato de gerarEscalaCiclo
+    const escalaItems = (celebracoes ?? []).map((cel) => {
+      const escala = escalaMap.get(cel.id)
+      const membro = escala?.membros as unknown as { nome: string } | null
+      return {
+        celebracao_id:           cel.id,
+        data:                    cel.data,
+        horario:                 cel.horario,
+        membro_id:               escala?.membro_id ?? null,
+        nome_membro:             membro?.nome ?? null,
+        justificativa_algoritmo: escala?.justificativa_algoritmo ?? 'Sem cobertura — nenhum membro disponível para esta celebração.',
+      }
+    })
+
+    const total_escalados = escalaItems.filter((e) => e.membro_id !== null).length
+    const vagas_sem_cobertura = escalaItems.filter((e) => e.membro_id === null).length
+
+    return { total_escalados, vagas_sem_cobertura, escala: escalaItems }
+  })
+
+  // ── POST /:id/gerar-escala ────────────────────────────────────────────────
+  // Executa algoritmo de justiça e persiste a escala do ciclo
+  fastify.post('/:id/gerar-escala', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+
+    const ciclo = await buscarCicloVerificado(request.supabase, id, request.paroquiaId)
+    if (!ciclo) return reply.status(404).send({ error: 'Ciclo não encontrado.' })
+
+    if (ciclo.status !== 'fechado') {
+      return reply.status(409).send({
+        error: `Escala só pode ser gerada em ciclos com status "fechado". Status atual: "${ciclo.status}".`,
+      })
+    }
+
+    const resultado = await gerarEscalaCiclo(request.supabase, id)
+    return resultado
   })
 }
 
