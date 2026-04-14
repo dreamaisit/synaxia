@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { messaging } from '../messaging/index.js'
 import { gerarEscalaCiclo } from '../services/fairnessAlgorithm.js'
+import { publicarEscalaCiclo } from '../services/publicacaoService.js'
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -425,7 +426,8 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
     }
   })
   // ── GET /:id/escala ───────────────────────────────────────────────────────
-  // Retorna a escala já gerada para o ciclo (para revisão)
+  // Retorna a escala gerada para o ciclo, com status por linha e lista de membros
+  // para o dropdown de troca manual.
   fastify.get('/:id/escala', { preHandler: [fastify.authenticate] }, async (request, reply) => {
     const { id } = request.params as { id: string }
 
@@ -438,7 +440,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
       })
     }
 
-    // Busca celebrações para montar o mapa data/horário
+    // Busca celebrações ordenadas
     const { data: celebracoes, error: celErr } = await request.supabase
       .from('celebracoes')
       .select('id, data, horario')
@@ -448,13 +450,12 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
 
     if (celErr) throw celErr
 
-    const celMap = new Map((celebracoes ?? []).map((c) => [c.id, c]))
-
-    // Busca escalas do ciclo com dados do membro
     const celebracaoIds = (celebracoes ?? []).map((c) => c.id)
+
+    // Busca escalas com id, status e nome do membro
     const { data: escalas, error: escErr } = await request.supabase
       .from('escalas')
-      .select('celebracao_id, membro_id, justificativa_algoritmo, membros(nome)')
+      .select('id, celebracao_id, membro_id, status, justificativa_algoritmo, membros(nome)')
       .in('celebracao_id', celebracaoIds)
 
     if (escErr) throw escErr
@@ -463,24 +464,73 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
       (escalas ?? []).map((e) => [e.celebracao_id, e]),
     )
 
-    // Monta resultado no mesmo formato de gerarEscalaCiclo
+    // Busca membros ativos do ministério para o dropdown de troca
+    const { data: vinculos, error: vincErr } = await request.supabase
+      .from('membro_ministerio')
+      .select('membros!inner(id, nome, ativo)')
+      .eq('ministerio_id', ciclo.ministerio_id)
+
+    if (vincErr) throw vincErr
+
+    const membros = (vinculos ?? [])
+      .map((v) => v.membros as unknown as { id: string; nome: string; ativo: boolean })
+      .filter((m) => m.ativo)
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+
+    // Monta itens da escala com escala_id e status
     const escalaItems = (celebracoes ?? []).map((cel) => {
       const escala = escalaMap.get(cel.id)
       const membro = escala?.membros as unknown as { nome: string } | null
       return {
+        escala_id:               escala?.id ?? null,
         celebracao_id:           cel.id,
         data:                    cel.data,
         horario:                 cel.horario,
         membro_id:               escala?.membro_id ?? null,
         nome_membro:             membro?.nome ?? null,
-        justificativa_algoritmo: escala?.justificativa_algoritmo ?? 'Sem cobertura — nenhum membro disponível para esta celebração.',
+        status:                  escala?.status ?? null,
+        justificativa_algoritmo: escala?.justificativa_algoritmo
+          ?? 'Sem cobertura — nenhum membro disponível para esta celebração.',
       }
     })
 
-    const total_escalados = escalaItems.filter((e) => e.membro_id !== null).length
+    // Contadores de status (apenas linhas com membro escalado)
+    const comMembro = escalaItems.filter((e) => e.membro_id !== null)
+    const total_escalados     = comMembro.length
     const vagas_sem_cobertura = escalaItems.filter((e) => e.membro_id === null).length
+    const confirmados         = comMembro.filter((e) => e.status === 'confirmado').length
+    const pendentes_contagem  = comMembro.filter((e) => e.status === 'pendente').length
+    const pediu_troca_contagem = comMembro.filter((e) => e.status === 'pediu_troca').length
 
-    return { total_escalados, vagas_sem_cobertura, escala: escalaItems }
+    return {
+      ciclo_status:       ciclo.status,
+      ministerio_id:      ciclo.ministerio_id,
+      total_escalados,
+      vagas_sem_cobertura,
+      confirmados,
+      pendentes_contagem,
+      pediu_troca_contagem,
+      escala:             escalaItems,
+      membros,
+    }
+  })
+
+  // ── POST /:id/publicar-escala ─────────────────────────────────────────────
+  // Envia notificação WhatsApp para cada membro escalado e muda status para 'publicado'
+  fastify.post('/:id/publicar-escala', { preHandler: [fastify.authenticate] }, async (request, reply) => {
+    const { id } = request.params as { id: string }
+
+    const ciclo = await buscarCicloVerificado(request.supabase, id, request.paroquiaId)
+    if (!ciclo) return reply.status(404).send({ error: 'Ciclo não encontrado.' })
+
+    if (ciclo.status !== 'escalado') {
+      return reply.status(409).send({
+        error: `Publicação só pode ser feita em ciclos com status "escalado". Status atual: "${ciclo.status}".`,
+      })
+    }
+
+    const resultado = await publicarEscalaCiclo(request.supabase, id)
+    return resultado
   })
 
   // ── POST /:id/gerar-escala ────────────────────────────────────────────────

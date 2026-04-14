@@ -159,4 +159,23 @@ describe('Backend — rotas base', () => {
     })
     expect(res.statusCode).toBe(401)
   })
+
+  // ------------------------------------------------------------------
+  it('PATCH /api/escalas/:id/confirmar sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/escalas/00000000-0000-0000-0000-000000000000/confirmar',
+    })
+    expect(res.statusCode).toBe(401)
+  })
+
+  // ------------------------------------------------------------------
+  it('PATCH /api/escalas/:id/membro sem Authorization → 401', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/escalas/00000000-0000-0000-0000-000000000000/membro',
+      payload: { membro_id: '00000000-0000-0000-0000-000000000001' },
+    })
+    expect(res.statusCode).toBe(401)
+  })
 })

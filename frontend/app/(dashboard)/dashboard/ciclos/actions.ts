@@ -79,3 +79,29 @@ export async function gerarEscala(id: string): Promise<void> {
   revalidatePath(`/dashboard/ciclos/${id}`)
   revalidatePath(`/dashboard/ciclos/${id}/escala`)
 }
+
+// ── Publicar escala ────────────────────────────────────────────────────────────
+export async function publicarEscala(cicloId: string): Promise<void> {
+  await apiFetch(`/api/ciclos/${cicloId}/publicar-escala`, { method: 'POST' })
+  revalidatePath(`/dashboard/ciclos/${cicloId}`)
+  revalidatePath(`/dashboard/ciclos/${cicloId}/escala`)
+}
+
+// ── Confirmar escala ───────────────────────────────────────────────────────────
+export async function confirmarEscala(escalaId: string, cicloId: string): Promise<void> {
+  await apiFetch(`/api/escalas/${escalaId}/confirmar`, { method: 'PATCH' }).catch(() => null)
+  revalidatePath(`/dashboard/ciclos/${cicloId}/escala`)
+}
+
+// ── Trocar membro escalado ─────────────────────────────────────────────────────
+export async function trocarMembroEscala(
+  escalaId: string,
+  membroId: string,
+  cicloId:  string,
+): Promise<void> {
+  await apiFetch(`/api/escalas/${escalaId}/membro`, {
+    method: 'PATCH',
+    body:   JSON.stringify({ membro_id: membroId }),
+  }).catch(() => null)
+  revalidatePath(`/dashboard/ciclos/${cicloId}/escala`)
+}

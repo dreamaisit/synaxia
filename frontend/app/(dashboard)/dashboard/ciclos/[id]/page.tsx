@@ -3,6 +3,13 @@ import Link from 'next/link'
 import { apiFetch } from '@/lib/api'
 import { fecharCiclo, dispararColeta, enviarLembrete, gerarEscala } from '../actions'
 
+type EscalaResumo = {
+  pediu_troca_contagem: number
+  confirmados:          number
+  pendentes_contagem:   number
+  total_escalados:      number
+}
+
 type Celebracao = {
   id: string
   data: string
@@ -74,6 +81,12 @@ export default async function CicloDetalhePage({ params }: Props) {
     ciclo = await apiFetch<CicloDetalhe>(`/api/ciclos/${id}`)
   } catch {
     return notFound()
+  }
+
+  // Busca resumo da escala quando já foi gerada (para mostrar contador de pedidos de troca)
+  let escalaResumo: EscalaResumo | null = null
+  if (ciclo.status === 'escalado' || ciclo.status === 'publicado') {
+    escalaResumo = await apiFetch<EscalaResumo>(`/api/ciclos/${id}/escala`).catch(() => null)
   }
 
   const coletarAction = dispararColeta.bind(null, id)
@@ -246,18 +259,48 @@ export default async function CicloDetalhePage({ params }: Props) {
         </div>
       )}
 
+      {/* Painel de escala — exibido quando escala já foi gerada */}
+      {escalaResumo && (
+        <div className="rounded-lg border border-gray-200 bg-white p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold text-gray-700">Escala</h2>
+            <Link
+              href={`/dashboard/ciclos/${id}/escala`}
+              className="text-sm font-semibold text-purple-700 hover:underline"
+            >
+              Ver / editar escala →
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-center">
+              <p className="text-xl font-bold text-green-700">{escalaResumo.confirmados}</p>
+              <p className="text-xs font-medium text-green-600 mt-0.5">✅ Confirmados</p>
+            </div>
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-center">
+              <p className="text-xl font-bold text-gray-600">{escalaResumo.pendentes_contagem}</p>
+              <p className="text-xs font-medium text-gray-500 mt-0.5">⏳ Pendentes</p>
+            </div>
+            <div className={[
+              'rounded-lg border p-3 text-center',
+              escalaResumo.pediu_troca_contagem > 0
+                ? 'border-amber-300 bg-amber-50'
+                : 'border-gray-200 bg-gray-50',
+            ].join(' ')}>
+              <p className={`text-xl font-bold ${escalaResumo.pediu_troca_contagem > 0 ? 'text-amber-700' : 'text-gray-400'}`}>
+                {escalaResumo.pediu_troca_contagem}
+              </p>
+              <p className={`text-xs font-medium mt-0.5 ${escalaResumo.pediu_troca_contagem > 0 ? 'text-amber-600' : 'text-gray-400'}`}>
+                🔄 Pediu troca
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center gap-4">
         <Link href="/dashboard/ciclos" className="text-sm text-blue-600 hover:underline">
           ← Voltar para ciclos
         </Link>
-        {(ciclo.status === 'escalado' || ciclo.status === 'publicado') && (
-          <Link
-            href={`/dashboard/ciclos/${id}/escala`}
-            className="text-sm font-semibold text-purple-700 hover:underline"
-          >
-            Ver escala →
-          </Link>
-        )}
       </div>
     </div>
   )
