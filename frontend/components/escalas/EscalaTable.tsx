@@ -10,6 +10,7 @@ type EscalaItem = {
   celebracao_id:           string
   data:                    string
   horario:                 string
+  leituras_liturgicas:     string | null
   membro_id:               string | null
   nome_membro:             string | null
   status:                  string | null
@@ -117,6 +118,9 @@ export function EscalaTable({ cicloId, escala, membros, publicado }: Props) {
                     <span className="font-medium text-gray-900">{item.nome_membro}</span>
                   ) : (
                     <span className="font-medium text-red-600">Sem cobertura</span>
+                  )}
+                  {item.leituras_liturgicas && (
+                    <p className="mt-0.5 text-xs text-gray-400">{item.leituras_liturgicas}</p>
                   )}
                 </td>
 

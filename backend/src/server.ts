@@ -13,6 +13,7 @@ import webhooksRoutes from './routes/webhooks.js'
 import dashboardRoutes from './routes/dashboard.js'
 import excecoesRoutes from './routes/excecoes.js'
 import ciclosRoutes from './routes/ciclos.js'
+import celebracoesRoutes from './routes/celebracoes.js'
 import { setMessagingImpl } from './messaging/index.js'
 
 export async function buildServer() {
@@ -39,8 +40,9 @@ export async function buildServer() {
   await fastify.register(escalasRoutes,   { prefix: '/api/escalas' })
   await fastify.register(dashboardRoutes, { prefix: '/api/dashboard' })
   await fastify.register(excecoesRoutes,  { prefix: '/api/excecoes' })
-  await fastify.register(ciclosRoutes,    { prefix: '/api/ciclos' })
-  await fastify.register(webhooksRoutes,  { prefix: '/webhooks' })
+  await fastify.register(ciclosRoutes,       { prefix: '/api/ciclos' })
+  await fastify.register(celebracoesRoutes,  { prefix: '/api/celebracoes' })
+  await fastify.register(webhooksRoutes,     { prefix: '/webhooks' })
 
   // Health check
   fastify.get('/health', async () => ({ status: 'ok' }))

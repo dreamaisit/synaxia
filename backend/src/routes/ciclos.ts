@@ -4,6 +4,26 @@ import { z } from 'zod'
 import { messaging } from '../messaging/index.js'
 import { gerarEscalaCiclo } from '../services/fairnessAlgorithm.js'
 import { publicarEscalaCiclo } from '../services/publicacaoService.js'
+import { buscarLeiturasAELF } from '../services/leiturasService.js'
+
+// ── Helper: buscar e persistir leituras ───────────────────────────────────────
+
+/**
+ * Chama a API AELF para a data informada e grava o resultado em celebracoes.
+ * Fire-and-forget seguro — nunca lança, loga sucesso e falhas.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function buscarEAtualizarLeituras(supabase: SupabaseClient<any>, celebracaoId: string, data: string): Promise<void> {
+  const leituras = await buscarLeiturasAELF(data)
+  if (!leituras) return
+
+  await supabase
+    .from('celebracoes')
+    .update({ leituras_liturgicas: leituras })
+    .eq('id', celebracaoId)
+
+  console.log(`[leituras] ${data}: ${leituras}`)
+}
 
 // ── Schemas ───────────────────────────────────────────────────────────────────
 
@@ -173,11 +193,17 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
       tipo_missa: c.tipo_missa ?? null,
     }))
 
-    const { error: celErr } = await request.supabase
+    const { data: cels, error: celErr } = await request.supabase
       .from('celebracoes')
       .insert(celebracoesRows)
+      .select('id, data')
 
     if (celErr) throw celErr
+
+    // Fire-and-forget: busca leituras para cada celebração sem bloquear a resposta
+    for (const cel of cels ?? []) {
+      buscarEAtualizarLeituras(request.supabase, cel.id, cel.data).catch(console.warn)
+    }
 
     return reply.status(201).send(ciclo)
   })
@@ -192,7 +218,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
     // Busca celebrações do ciclo
     const { data: celebracoes, error: celErr } = await request.supabase
       .from('celebracoes')
-      .select('id, data, horario, tipo_missa')
+      .select('id, data, horario, tipo_missa, leituras_liturgicas')
       .eq('ciclo_id', id)
       .order('data')
       .order('horario')
@@ -443,7 +469,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
     // Busca celebrações ordenadas
     const { data: celebracoes, error: celErr } = await request.supabase
       .from('celebracoes')
-      .select('id, data, horario')
+      .select('id, data, horario, leituras_liturgicas')
       .eq('ciclo_id', id)
       .order('data')
       .order('horario')
@@ -477,7 +503,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
       .filter((m) => m.ativo)
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 
-    // Monta itens da escala com escala_id e status
+    // Monta itens da escala com escala_id, status e leituras
     const escalaItems = (celebracoes ?? []).map((cel) => {
       const escala = escalaMap.get(cel.id)
       const membro = escala?.membros as unknown as { nome: string } | null
@@ -486,6 +512,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
         celebracao_id:           cel.id,
         data:                    cel.data,
         horario:                 cel.horario,
+        leituras_liturgicas:     (cel as { leituras_liturgicas?: string | null }).leituras_liturgicas ?? null,
         membro_id:               escala?.membro_id ?? null,
         nome_membro:             membro?.nome ?? null,
         status:                  escala?.status ?? null,

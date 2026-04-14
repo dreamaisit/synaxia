@@ -11,6 +11,7 @@ type EscalaItem = {
   celebracao_id:           string
   data:                    string
   horario:                 string
+  leituras_liturgicas:     string | null
   membro_id:               string | null
   nome_membro:             string | null
   status:                  string | null

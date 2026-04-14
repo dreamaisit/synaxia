@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api'
-import { fecharCiclo, dispararColeta, enviarLembrete, gerarEscala } from '../actions'
+import { fecharCiclo, dispararColeta, enviarLembrete, gerarEscala, atualizarLeituras } from '../actions'
 
 type EscalaResumo = {
   pediu_troca_contagem: number
@@ -15,6 +15,7 @@ type Celebracao = {
   data: string
   horario: string
   tipo_missa: string | null
+  leituras_liturgicas: string | null
 }
 
 type MembroResposta = {
@@ -125,21 +126,39 @@ export default async function CicloDetalhePage({ params }: Props) {
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
           Celebrações ({ciclo.celebracoes.length})
         </h2>
-        <ol className="space-y-2">
-          {ciclo.celebracoes.map((cel, i) => (
-            <li key={cel.id} className="flex items-center gap-3 text-sm text-gray-700">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full
-                               bg-blue-50 text-xs font-semibold text-blue-700">
-                {i + 1}
-              </span>
-              <span>
-                {formatarData(cel.data)} às {formatarHorario(cel.horario)}
-                {cel.tipo_missa && (
-                  <span className="text-gray-500"> — {cel.tipo_missa}</span>
-                )}
-              </span>
-            </li>
-          ))}
+        <ol className="space-y-3">
+          {ciclo.celebracoes.map((cel, i) => {
+            const atualizarAction = atualizarLeituras.bind(null, cel.id, id)
+            return (
+              <li key={cel.id} className="flex items-start gap-3 text-sm text-gray-700">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full
+                                 bg-blue-50 text-xs font-semibold text-blue-700 mt-0.5">
+                  {i + 1}
+                </span>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span>
+                      {formatarData(cel.data)} às {formatarHorario(cel.horario)}
+                      {cel.tipo_missa && (
+                        <span className="text-gray-500"> — {cel.tipo_missa}</span>
+                      )}
+                    </span>
+                    <form action={atualizarAction}>
+                      <button
+                        type="submit"
+                        className="text-xs text-blue-600 hover:underline"
+                      >
+                        Atualizar leituras
+                      </button>
+                    </form>
+                  </div>
+                  {cel.leituras_liturgicas && (
+                    <p className="mt-0.5 text-xs text-gray-400">{cel.leituras_liturgicas}</p>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ol>
       </div>
 

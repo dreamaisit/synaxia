@@ -105,3 +105,12 @@ export async function trocarMembroEscala(
   }).catch(() => null)
   revalidatePath(`/dashboard/ciclos/${cicloId}/escala`)
 }
+
+// ── Atualizar leituras de uma celebração ───────────────────────────────────────
+export async function atualizarLeituras(celebracaoId: string, cicloId: string): Promise<void> {
+  await apiFetch(`/api/celebracoes/${celebracaoId}/atualizar-leituras`, {
+    method: 'POST',
+  }).catch(() => null)
+  revalidatePath(`/dashboard/ciclos/${cicloId}`)
+  revalidatePath(`/dashboard/ciclos/${cicloId}/escala`)
+}
