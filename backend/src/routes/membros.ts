@@ -13,10 +13,11 @@ const CreateSchema = z.object({
 
 const UpdateSchema = z
   .object({
-    nome:     z.string().min(1).max(100).optional(),
-    whatsapp: z.string().regex(whatsappRegex).optional(),
-    email:    z.string().email().nullable().optional(),
-    ativo:    z.boolean().optional(),
+    nome:           z.string().min(1).max(100).optional(),
+    whatsapp:       z.string().regex(whatsappRegex).optional(),
+    email:          z.string().email().nullable().optional(),
+    ativo:          z.boolean().optional(),
+    ministerio_ids: z.array(z.string().uuid()).optional(),
   })
   .refine((d) => Object.keys(d).length > 0, {
     message: 'Informe ao menos um campo para atualizar',
@@ -178,27 +179,80 @@ const membrosRoutes: FastifyPluginAsync = async (fastify) => {
         .send({ error: 'Dados inválidos', details: result.error.flatten() })
     }
 
-    const { data, error } = await request.supabase
-      .from('membros')
-      .update(result.data)
-      .eq('id', id)
-      .eq('paroquia_id', request.paroquiaId)
-      .select('id, nome, whatsapp, email, ativo, created_at')
-      .single()
+    const { ministerio_ids, ...membroData } = result.data
 
-    if (error) {
-      if (error.code === 'PGRST116') {
+    // Atualiza dados do membro (se há campos além de ministerio_ids)
+    let membro: { id: string; nome: string; whatsapp: string; email: string | null; ativo: boolean; created_at: string } | null = null
+
+    if (Object.keys(membroData).length > 0) {
+      const { data, error } = await request.supabase
+        .from('membros')
+        .update(membroData)
+        .eq('id', id)
+        .eq('paroquia_id', request.paroquiaId)
+        .select('id, nome, whatsapp, email, ativo, created_at')
+        .single()
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return reply.status(404).send({ error: 'Membro não encontrado.' })
+        }
+        if (error.code === '23505') {
+          return reply
+            .status(409)
+            .send({ error: 'Já existe um membro com esse número WhatsApp nesta paróquia.' })
+        }
+        throw error
+      }
+
+      membro = data
+    } else {
+      // Só ministerio_ids enviado — busca dados atuais para retornar
+      const { data, error } = await request.supabase
+        .from('membros')
+        .select('id, nome, whatsapp, email, ativo, created_at')
+        .eq('id', id)
+        .eq('paroquia_id', request.paroquiaId)
+        .single()
+
+      if (error?.code === 'PGRST116') {
         return reply.status(404).send({ error: 'Membro não encontrado.' })
       }
-      if (error.code === '23505') {
-        return reply
-          .status(409)
-          .send({ error: 'Já existe um membro com esse número WhatsApp nesta paróquia.' })
-      }
-      throw error
+      if (error) throw error
+      membro = data
     }
 
-    return data
+    // Sincroniza vínculos de ministério (smart diff — preserva entrou_em existentes)
+    if (ministerio_ids !== undefined) {
+      const { data: currentLinks } = await request.supabase
+        .from('membro_ministerio')
+        .select('ministerio_id')
+        .eq('membro_id', id)
+
+      const currentIds = new Set((currentLinks ?? []).map((l: { ministerio_id: string }) => l.ministerio_id))
+      const newIds     = new Set(ministerio_ids)
+
+      const toAdd    = ministerio_ids.filter((mid) => !currentIds.has(mid))
+      const toRemove = [...currentIds].filter((mid) => !newIds.has(mid))
+
+      if (toRemove.length > 0) {
+        const { error: delErr } = await request.supabase
+          .from('membro_ministerio')
+          .delete()
+          .eq('membro_id', id)
+          .in('ministerio_id', toRemove)
+        if (delErr) throw delErr
+      }
+
+      if (toAdd.length > 0) {
+        const { error: insErr } = await request.supabase
+          .from('membro_ministerio')
+          .insert(toAdd.map((mid) => ({ membro_id: id, ministerio_id: mid })))
+        if (insErr) throw insErr
+      }
+    }
+
+    return membro
   })
 }
 

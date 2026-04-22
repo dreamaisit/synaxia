@@ -73,27 +73,6 @@ export default async function EditarMembroPage({ params }: Props) {
         />
       </div>
 
-      {/* Ministérios vinculados (somente leitura — vínculo via página dedicada futura) */}
-      {membro.ministerios.length > 0 && (
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h2 className="text-sm font-semibold text-gray-700 mb-3">Ministérios vinculados</h2>
-          <div className="flex flex-wrap gap-2">
-            {membro.ministerios.map((m) => (
-              <span
-                key={m.id}
-                className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1
-                           text-sm font-medium text-blue-700"
-              >
-                {m.nome}
-              </span>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-gray-400">
-            Para adicionar ou remover ministérios, use a página de cada ministério.
-          </p>
-        </div>
-      )}
-
       {/* Exceções recorrentes */}
       <div className="rounded-lg border border-gray-200 bg-white p-6">
         <ExcecoesRecorrentes

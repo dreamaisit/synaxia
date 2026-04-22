@@ -96,13 +96,19 @@ export default function FormMembro({
         />
       </div>
 
-      {/* Ministérios (checkboxes — apenas na criação) */}
-      {ministerios.length > 0 && !initialValues && (
+      {/* Ministérios (checkboxes) */}
+      {ministerios.length > 0 && (
         <fieldset>
           <legend className="block text-sm font-medium text-gray-700 mb-2">
             Ministérios
           </legend>
           <div className="space-y-2">
+            {/* Preserva vínculos a ministérios inativos que não aparecem na lista */}
+            {initialValues?.ministerio_ids
+              .filter((id) => !ministerios.some((m) => m.id === id))
+              .map((id) => (
+                <input key={id} type="hidden" name="ministerio_ids" value={id} />
+              ))}
             {ministerios
               .filter((m) => (m as unknown as { ativo?: boolean }).ativo !== false)
               .map((m) => (
@@ -111,6 +117,7 @@ export default function FormMembro({
                     type="checkbox"
                     name="ministerio_ids"
                     value={m.id}
+                    defaultChecked={initialValues?.ministerio_ids.includes(m.id) ?? false}
                     className="h-4 w-4 rounded border-gray-300 text-blue-600
                                focus:ring-blue-500"
                   />

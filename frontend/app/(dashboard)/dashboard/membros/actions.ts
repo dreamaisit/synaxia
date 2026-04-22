@@ -40,14 +40,15 @@ export async function editarMembro(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const nome     = formData.get('nome')     as string
-  const whatsapp = (formData.get('whatsapp') as string).replace(/\D/g, '')
-  const email    = (formData.get('email') as string) || null
+  const nome           = formData.get('nome')     as string
+  const whatsapp       = (formData.get('whatsapp') as string).replace(/\D/g, '')
+  const email          = (formData.get('email') as string) || null
+  const ministerio_ids = formData.getAll('ministerio_ids') as string[]
 
   try {
     await apiFetch(`/api/membros/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ nome, whatsapp, email }),
+      body: JSON.stringify({ nome, whatsapp, email, ministerio_ids }),
     })
     revalidatePath('/dashboard/membros')
     revalidatePath(`/dashboard/membros/${id}`)
