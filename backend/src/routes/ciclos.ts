@@ -70,22 +70,22 @@ async function buscarCicloVerificado(
   return ciclo
 }
 
-// Formata data (YYYY-MM-DD) + horario (HH:MM) para exibição: "Sáb 18h (05/04)"
+// Formata data (YYYY-MM-DD) + horario (HH:MM) para exibição: "Dia 23/04/26, Quinta, às 19h"
 function formatarCelebracao(data: string, horario: string): string {
   const [ano, mes, dia] = data.split('-').map(Number)
   const date = new Date(ano, mes - 1, dia)
-  const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-  const diaSemana = diasSemana[date.getDay()]
-  const [hora] = horario.split(':')
-  const diaFormatado = String(dia).padStart(2, '0')
-  const mesFormatado = String(mes).padStart(2, '0')
-  return `${diaSemana} ${hora}h (${diaFormatado}/${mesFormatado})`
+  const diasSemana = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+  const diaSemana  = diasSemana[date.getDay()]
+  const [horaStr, minStr] = horario.split(':')
+  const diaFmt     = String(dia).padStart(2, '0')
+  const mesFmt     = String(mes).padStart(2, '0')
+  const horarioFmt = minStr === '00' ? `${horaStr}h` : `${horaStr}:${minStr}`
+  return `Dia ${diaFmt}/${mesFmt}, ${diaSemana}, às ${horarioFmt}`
 }
 
 // Formata a mensagem de coleta de disponibilidade para um membro
 function formatarMensagemColeta(
   nomeMembro: string,
-  nomeCiclo: string,
   celebracoes: Array<{ data: string; horario: string; tipo_missa: string | null }>,
 ): string {
   const lista = celebracoes
@@ -98,7 +98,7 @@ function formatarMensagemColeta(
 
   return (
     `Olá, ${nomeMembro}! 🙏\n` +
-    `As celebrações do ciclo *${nomeCiclo}* são:\n` +
+    `Quais celebrações você pode servir este ciclo?\n` +
     `${lista}\n\n` +
     `Responda com os números das celebrações que pode servir, ou escreva livremente.\n` +
     `Ex: 'Posso todas' ou 'Só a 1'`
@@ -345,7 +345,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
     // Dispara mensagem e persiste log para cada membro
     const erros: string[] = []
     for (const membro of membros) {
-      const texto = formatarMensagemColeta(membro.nome, ciclo.nome, celebracoes)
+      const texto = formatarMensagemColeta(membro.nome, celebracoes)
 
       try {
         await messaging.sendText(membro.whatsapp, texto)
@@ -428,7 +428,7 @@ const ciclosRoutes: FastifyPluginAsync = async (fastify) => {
     // Envia lembrete para pendentes
     const erros: string[] = []
     for (const membro of pendentes) {
-      const texto = formatarMensagemColeta(membro.nome, ciclo.nome, celebracoesData)
+      const texto = formatarMensagemColeta(membro.nome, celebracoesData)
 
       try {
         await messaging.sendText(membro.whatsapp, texto)
