@@ -81,7 +81,7 @@ function formatarAckDisponibilidade(
     confidence === 'low'
       ? `Recebi sua mensagem, ${nomeMembro}! ⚠️\nNão consegui entender completamente. ` +
         `Um coordenador irá revisar sua disponibilidade para o ciclo *${nomeCiclo}*.\n`
-      : `Recebido! ✅ Registrei sua disponibilidade para o ciclo *${nomeCiclo}*.\n`
+      : `Recebido! ✅\n`
 
   if (celebracoesDisponiveis.length === 0) {
     return `${prefixo}Registramos que você não poderá servir neste ciclo.\nObrigado pela resposta! 🙏`
