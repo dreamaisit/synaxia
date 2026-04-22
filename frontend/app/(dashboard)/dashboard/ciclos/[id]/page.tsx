@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { apiFetch } from '@/lib/api'
 import { fecharCiclo, dispararColeta, enviarLembrete, gerarEscala, atualizarLeituras } from '../actions'
+import AutoRefresh from '@/components/shared/AutoRefresh'
 
 type EscalaResumo = {
   pediu_troca_contagem: number
@@ -321,6 +322,8 @@ export default async function CicloDetalhePage({ params }: Props) {
           ← Voltar para ciclos
         </Link>
       </div>
+
+      {ciclo.status === 'coletando' && <AutoRefresh />}
     </div>
   )
 }
