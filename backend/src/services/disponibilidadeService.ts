@@ -2,6 +2,11 @@ import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { interpretarDisponibilidade } from '../agents/disponibilidadeAgent.js'
 import { messaging } from '../messaging/index.js'
+import {
+  criarSolicitacaoSubstituicao,
+  detectarIntencaoSubstituto,
+  processarRespostaSubstituto,
+} from './substituicoesService.js'
 
 // Cliente Supabase com service role — acesso sem RLS para o serviço de mensagens.
 // Instanciado uma vez, reutilizado em todas as chamadas.
@@ -142,6 +147,9 @@ async function processarFluxoConfirmacao(
   } else if (intencao === 'trocar') {
     novoStatus    = 'pediu_troca'
     textoResposta = `🔄 Recebemos seu pedido de troca, ${membro.nome}. O coordenador será notificado em breve.`
+    criarSolicitacaoSubstituicao(supabase, escala.id, membro.id).catch((err) =>
+      console.error('[Inbound] Erro ao criar solicitação de substituição:', err),
+    )
   } else {
     textoResposta = formatarMensagemOrientacao()
   }
@@ -231,7 +239,32 @@ export async function processarMensagemInbound(
     return
   }
 
-  // 3a. Ciclo em coleta (prioridade)
+  // ── Fluxo C: resposta de candidato a substituição (prioridade máxima) ────────
+  const { data: subsPendentes } = await supabase
+    .from('substituicoes')
+    .select('id')
+    .eq('substituto_sugerido', membro.id)
+    .eq('status', 'pendente')
+    .limit(1)
+
+  if (subsPendentes && subsPendentes.length > 0) {
+    const intencaoSub = detectarIntencaoSubstituto(conteudo)
+
+    if (intencaoSub === 'desconhecido') {
+      const textoOrientacao = 'Por favor, responda com *Sim* ou *Não* para confirmar a substituição. 🙏'
+      try {
+        await messaging.sendText(membro.whatsapp, textoOrientacao)
+      } catch (err) {
+        console.error('[Inbound] Erro ao enviar orientação de substituição:', err)
+      }
+      return
+    }
+
+    await processarRespostaSubstituto(supabase, membro.id, intencaoSub)
+    return
+  }
+
+  // 3a. Ciclo em coleta (prioridade sobre confirmação)
   const { data: ciclosColetando } = await supabase
     .from('ciclos')
     .select('id, nome, ministerio_id')

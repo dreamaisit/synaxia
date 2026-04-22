@@ -5,11 +5,12 @@ import { usePathname } from 'next/navigation'
 import { signOut } from '@/app/(auth)/login/actions'
 
 const navItems = [
-  { href: '/dashboard',             label: 'Dashboard' },
-  { href: '/dashboard/ministerios', label: 'Ministérios' },
-  { href: '/dashboard/membros',     label: 'Membros' },
-  { href: '/dashboard/ciclos',      label: 'Ciclos' },
-  { href: '/dashboard/escalas',     label: 'Escalas' },
+  { href: '/dashboard',                  label: 'Dashboard' },
+  { href: '/dashboard/ministerios',      label: 'Ministérios' },
+  { href: '/dashboard/membros',          label: 'Membros' },
+  { href: '/dashboard/ciclos',           label: 'Ciclos' },
+  { href: '/dashboard/escalas',          label: 'Escalas' },
+  { href: '/dashboard/substituicoes',    label: 'Substituições' },
 ]
 
 export default function Sidebar() {
