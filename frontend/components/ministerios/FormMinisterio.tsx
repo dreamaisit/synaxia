@@ -40,7 +40,7 @@ export default function FormMinisterio({
     <form action={formAction} className="space-y-5 max-w-md">
       {/* Nome */}
       <div>
-        <label htmlFor="nome" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="nome" className="block text-sm font-medium text-cinza-quente">
           Nome <span className="text-red-500">*</span>
         </label>
         <input
@@ -50,16 +50,16 @@ export default function FormMinisterio({
           required
           maxLength={100}
           defaultValue={initialValues?.nome}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
-                     text-sm shadow-sm focus:border-blue-500 focus:outline-none
-                     focus:ring-1 focus:ring-blue-500"
+          className="mt-1 block w-full rounded-md border border-bege px-3 py-2
+                     text-sm shadow-sm focus:border-vinho focus:outline-none
+                     focus:ring-1 focus:ring-vinho"
           placeholder="Ex: Coral Nossa Senhora"
         />
       </div>
 
       {/* Tipo */}
       <div>
-        <label htmlFor="tipo" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="tipo" className="block text-sm font-medium text-cinza-quente">
           Tipo <span className="text-red-500">*</span>
         </label>
         <select
@@ -67,9 +67,9 @@ export default function FormMinisterio({
           name="tipo"
           required
           defaultValue={initialValues?.tipo ?? ''}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
-                     text-sm shadow-sm focus:border-blue-500 focus:outline-none
-                     focus:ring-1 focus:ring-blue-500 bg-white"
+          className="mt-1 block w-full rounded-md border border-bege px-3 py-2
+                     text-sm shadow-sm focus:border-vinho focus:outline-none
+                     focus:ring-1 focus:ring-vinho bg-white"
         >
           <option value="" disabled>Selecione o tipo…</option>
           {TIPOS.map((t) => (
@@ -88,8 +88,8 @@ export default function FormMinisterio({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white
-                     shadow-sm hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-md bg-vinho px-4 py-2 text-sm font-semibold text-white
+                     shadow-sm hover:bg-vinho-escuro disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {pending ? 'Salvando…' : submitLabel}
         </button>

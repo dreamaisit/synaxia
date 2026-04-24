@@ -10,6 +10,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Paleta oficial Synaxia */
+  --color-vinho:        #81090A;
+  --color-vinho-escuro: #5C0607;
+  --color-dourado:      #C99563;
+  --color-bege:         #BF9B89;
+  --color-off-white:    #FAF7F2;
+  --color-cinza-quente: #6B5B55;
 }
 
 @media (prefers-color-scheme: dark) {

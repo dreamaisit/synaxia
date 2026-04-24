@@ -48,7 +48,7 @@ export default function FormMembro({
     <form action={formAction} className="space-y-5 max-w-lg">
       {/* Nome */}
       <div>
-        <label htmlFor="nome" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="nome" className="block text-sm font-medium text-cinza-quente">
           Nome completo <span className="text-red-500">*</span>
         </label>
         <input
@@ -56,15 +56,15 @@ export default function FormMembro({
           required maxLength={100}
           defaultValue={initialValues?.nome}
           placeholder="Ex: Maria das Graças"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
-                     text-sm shadow-sm focus:border-blue-500 focus:outline-none
-                     focus:ring-1 focus:ring-blue-500"
+          className="mt-1 block w-full rounded-md border border-bege px-3 py-2
+                     text-sm shadow-sm focus:border-vinho focus:outline-none
+                     focus:ring-1 focus:ring-vinho"
         />
       </div>
 
       {/* WhatsApp */}
       <div>
-        <label htmlFor="whatsapp" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="whatsapp" className="block text-sm font-medium text-cinza-quente">
           WhatsApp <span className="text-red-500">*</span>
         </label>
         <input
@@ -72,9 +72,9 @@ export default function FormMembro({
           required
           defaultValue={initialValues?.whatsapp}
           placeholder="5511999999999 (apenas dígitos com DDI)"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
-                     text-sm shadow-sm focus:border-blue-500 focus:outline-none
-                     focus:ring-1 focus:ring-blue-500"
+          className="mt-1 block w-full rounded-md border border-bege px-3 py-2
+                     text-sm shadow-sm focus:border-vinho focus:outline-none
+                     focus:ring-1 focus:ring-vinho"
         />
         <p className="mt-1 text-xs text-gray-400">
           Inclua o código do país: 55 11 99999-9999 → <code>5511999999999</code>
@@ -83,23 +83,23 @@ export default function FormMembro({
 
       {/* E-mail (opcional) */}
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="email" className="block text-sm font-medium text-cinza-quente">
           E-mail <span className="text-gray-400 font-normal">(opcional)</span>
         </label>
         <input
           id="email" name="email" type="email"
           defaultValue={initialValues?.email ?? ''}
           placeholder="maria@exemplo.com"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
-                     text-sm shadow-sm focus:border-blue-500 focus:outline-none
-                     focus:ring-1 focus:ring-blue-500"
+          className="mt-1 block w-full rounded-md border border-bege px-3 py-2
+                     text-sm shadow-sm focus:border-vinho focus:outline-none
+                     focus:ring-1 focus:ring-vinho"
         />
       </div>
 
       {/* Ministérios (checkboxes) */}
       {ministerios.length > 0 && (
         <fieldset>
-          <legend className="block text-sm font-medium text-gray-700 mb-2">
+          <legend className="block text-sm font-medium text-vinho mb-2">
             Ministérios
           </legend>
           <div className="space-y-2">
@@ -112,14 +112,14 @@ export default function FormMembro({
             {ministerios
               .filter((m) => (m as unknown as { ativo?: boolean }).ativo !== false)
               .map((m) => (
-                <label key={m.id} className="flex items-center gap-2 text-sm text-gray-700">
+                <label key={m.id} className="flex items-center gap-2 text-sm text-cinza-quente">
                   <input
                     type="checkbox"
                     name="ministerio_ids"
                     value={m.id}
                     defaultChecked={initialValues?.ministerio_ids.includes(m.id) ?? false}
-                    className="h-4 w-4 rounded border-gray-300 text-blue-600
-                               focus:ring-blue-500"
+                    className="h-4 w-4 rounded border-bege text-vinho
+                               focus:ring-vinho"
                   />
                   <span>{m.nome}</span>
                   <span className="text-xs text-gray-400">
@@ -140,8 +140,8 @@ export default function FormMembro({
       <div className="flex gap-3 pt-2">
         <button
           type="submit" disabled={pending}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white
-                     shadow-sm hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-md bg-vinho px-4 py-2 text-sm font-semibold text-white
+                     shadow-sm hover:bg-vinho-escuro disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {pending ? 'Salvando…' : submitLabel}
         </button>

@@ -17,10 +17,10 @@ type Props = {
 }
 
 const inputClass =
-  'block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm ' +
-  'focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+  'block w-full rounded-md border border-bege px-3 py-2 text-sm shadow-sm ' +
+  'focus:border-vinho focus:outline-none focus:ring-1 focus:ring-vinho'
 
-const labelClass = 'block text-sm font-medium text-gray-700'
+const labelClass = 'block text-sm font-medium text-cinza-quente'
 
 export default function FormCiclo({ action, ministerios }: Props) {
   const [state, formAction, pending] = useActionState<CicloState, FormData>(action, null)
@@ -133,7 +133,7 @@ export default function FormCiclo({ action, ministerios }: Props) {
 
       {/* Celebrações */}
       <fieldset>
-        <legend className={`${labelClass} mb-3`}>
+        <legend className={`${labelClass} mb-3 text-vinho`}>
           Celebrações <span className="text-red-500">*</span>
         </legend>
 
@@ -144,7 +144,7 @@ export default function FormCiclo({ action, ministerios }: Props) {
               className="flex flex-wrap items-end gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3"
             >
               <div className="flex-1 min-w-[130px]">
-                <label className="block text-xs text-gray-600 mb-1">
+                <label className="block text-xs text-cinza-quente mb-1">
                   Data <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -158,7 +158,7 @@ export default function FormCiclo({ action, ministerios }: Props) {
               </div>
 
               <div className="w-28">
-                <label className="block text-xs text-gray-600 mb-1">
+                <label className="block text-xs text-cinza-quente mb-1">
                   Horário <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -172,7 +172,7 @@ export default function FormCiclo({ action, ministerios }: Props) {
               </div>
 
               <div className="flex-1 min-w-[160px]">
-                <label className="block text-xs text-gray-600 mb-1">
+                <label className="block text-xs text-cinza-quente mb-1">
                   Tipo / descrição <span className="text-gray-400">(opcional)</span>
                 </label>
                 <input
@@ -203,7 +203,7 @@ export default function FormCiclo({ action, ministerios }: Props) {
         <button
           type="button"
           onClick={addCelebracao}
-          className="mt-3 text-sm text-blue-600 hover:underline"
+          className="mt-3 text-sm text-vinho hover:underline"
         >
           + Adicionar celebração
         </button>
@@ -221,8 +221,8 @@ export default function FormCiclo({ action, ministerios }: Props) {
         <button
           type="submit"
           disabled={pending || ministerios.length === 0}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white
-                     shadow-sm hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-md bg-vinho px-4 py-2 text-sm font-semibold text-white
+                     shadow-sm hover:bg-vinho-escuro disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {pending ? 'Criando…' : 'Criar ciclo'}
         </button>

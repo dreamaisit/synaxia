@@ -59,7 +59,7 @@ export default function ExcecoesRecorrentes({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold text-gray-700">Exceções recorrentes</h2>
+      <h2 className="text-sm font-semibold text-vinho">Exceções recorrentes</h2>
       <p className="text-xs text-gray-400">
         Indisponibilidades fixas do membro (ex: toda terça-feira, todo dia 15).
       </p>
@@ -98,11 +98,11 @@ export default function ExcecoesRecorrentes({
 
       {/* Formulário de adição */}
       <form action={formAction} className="space-y-3 pt-2 border-t border-gray-100">
-        <p className="text-xs font-medium text-gray-600 pt-2">Adicionar exceção</p>
+        <p className="text-xs font-medium text-vinho pt-2">Adicionar exceção</p>
 
         {/* Tipo */}
         <div>
-          <label htmlFor="tipo" className="block text-xs text-gray-600 mb-1">
+          <label htmlFor="tipo" className="block text-xs text-cinza-quente mb-1">
             Tipo
           </label>
           <select
@@ -110,8 +110,8 @@ export default function ExcecoesRecorrentes({
             name="tipo"
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
-            className="block w-full max-w-xs rounded-md border border-gray-300 px-3 py-2
-                       text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full max-w-xs rounded-md border border-bege px-3 py-2
+                       text-sm focus:border-vinho focus:outline-none focus:ring-1 focus:ring-vinho"
           >
             <option value="dia_semana">Dia da semana fixo</option>
             <option value="dia_mes">Dia do mês fixo</option>
@@ -122,7 +122,7 @@ export default function ExcecoesRecorrentes({
         {/* Dia da semana */}
         {(tipo === 'dia_semana' || tipo === 'ultimo_dia_semana_mes') && (
           <div>
-            <label htmlFor="dia_semana" className="block text-xs text-gray-600 mb-1">
+            <label htmlFor="dia_semana" className="block text-xs text-cinza-quente mb-1">
               Dia da semana
             </label>
             <select
@@ -143,7 +143,7 @@ export default function ExcecoesRecorrentes({
         {/* Dia do mês */}
         {tipo === 'dia_mes' && (
           <div>
-            <label htmlFor="dia_mes" className="block text-xs text-gray-600 mb-1">
+            <label htmlFor="dia_mes" className="block text-xs text-cinza-quente mb-1">
               Dia do mês (1–31)
             </label>
             <input
@@ -153,15 +153,15 @@ export default function ExcecoesRecorrentes({
               min={1}
               max={31}
               required
-              className="block w-24 rounded-md border border-gray-300 px-3 py-2
-                         text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="block w-24 rounded-md border border-bege px-3 py-2
+                         text-sm focus:border-vinho focus:outline-none focus:ring-1 focus:ring-vinho"
             />
           </div>
         )}
 
         {/* Descrição */}
         <div>
-          <label htmlFor="descricao" className="block text-xs text-gray-600 mb-1">
+          <label htmlFor="descricao" className="block text-xs text-cinza-quente mb-1">
             Descrição{tipo !== 'periodo' ? ' (opcional)' : ''}
           </label>
           <input
@@ -175,8 +175,8 @@ export default function ExcecoesRecorrentes({
                 ? 'Ex: Férias em janeiro'
                 : 'Ex: Trabalha neste dia'
             }
-            className="block w-full max-w-sm rounded-md border border-gray-300 px-3 py-2
-                       text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="block w-full max-w-sm rounded-md border border-bege px-3 py-2
+                       text-sm focus:border-vinho focus:outline-none focus:ring-1 focus:ring-vinho"
           />
         </div>
 
@@ -188,8 +188,8 @@ export default function ExcecoesRecorrentes({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-gray-800 px-4 py-2 text-sm font-semibold text-white
-                     shadow-sm hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-md bg-vinho px-4 py-2 text-sm font-semibold text-white
+                     shadow-sm hover:bg-vinho-escuro disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {pending ? 'Adicionando…' : 'Adicionar exceção'}
         </button>
