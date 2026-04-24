@@ -72,8 +72,8 @@ export default function LoginPage() {
         </div>
 
         <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-semibold text-[#81090A] mb-1">Bem-vindo</h1>
-          <p className="text-sm text-[#6B5B55] mb-6">Entre com suas credenciais</p>
+          <h1 className="text-2xl font-semibold text-[#81090A] mb-1">Bem-vindo de volta</h1>
+          <p className="text-sm text-[#6B5B55] mb-8">Sua comunidade está esperando por você</p>
 
           <form action={action} className="space-y-4">
             <div>
@@ -108,7 +108,7 @@ export default function LoginPage() {
 
             <button
               type="submit" disabled={pending}
-              className="w-full rounded-md bg-vinho px-4 py-2 text-sm font-semibold
+              className="w-full rounded-md bg-vinho px-4 py-3 text-base font-medium
                          text-white shadow-sm hover:bg-vinho-escuro disabled:opacity-50
                          disabled:cursor-not-allowed"
             >
@@ -116,7 +116,7 @@ export default function LoginPage() {
             </button>
 
             <p className="text-center text-xs text-[#6B5B55] mt-4">
-              Primeiro acesso? Verifique seu e-mail ou WhatsApp para suas credenciais.
+              Primeiro acesso? Verifique seu e-mail ou WhatsApp.
             </p>
           </form>
         </div>
