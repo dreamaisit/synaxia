@@ -33,12 +33,30 @@ export default function LoginPage() {
     <div className="flex min-h-screen">
 
       {/* Coluna esquerda — apenas desktop */}
-      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start pt-16 bg-[#81090A] px-10 text-center">
-        <SimboloSynaxia size={80} style={{ filter: 'brightness(0) invert(1)' }} />
-        <p className="mt-4 font-serif text-3xl tracking-wide text-white">Synaxia</p>
-        <p className="mt-2 text-sm text-white/70">
+      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start overflow-y-auto pt-16 bg-[#81090A] px-10 text-center">
+        <SimboloSynaxia size={56} style={{ filter: 'brightness(0) invert(1)' }} />
+        <p className="mt-3 font-serif text-2xl tracking-wide text-white">Synaxia</p>
+        <p className="mt-3 text-sm text-white/70">
           Servindo juntos, com ordem e comunhão
         </p>
+        <div className="mt-6 space-y-3 w-full text-left">
+          <div className="flex items-start gap-2">
+            <span className="text-[#C99563]">✦</span>
+            <span className="text-white/80 text-sm">Escalas geradas automaticamente com justiça</span>
+          </div>
+          <div className="flex items-start gap-2">
+            <span className="text-[#C99563]">✦</span>
+            <span className="text-white/80 text-sm">Confirmações e trocas pelo WhatsApp</span>
+          </div>
+          <div className="flex items-start gap-2">
+            <span className="text-[#C99563]">✦</span>
+            <span className="text-white/80 text-sm">Leituras litúrgicas automáticas</span>
+          </div>
+          <div className="flex items-start gap-2">
+            <span className="text-[#C99563]">✦</span>
+            <span className="text-white/80 text-sm">Programação litúrgica em minutos</span>
+          </div>
+        </div>
         <div className="mt-auto pt-8 text-white/40 text-xs text-center">
           Synaxia © 2026 · Feito com ✦ para servir melhor
         </div>
