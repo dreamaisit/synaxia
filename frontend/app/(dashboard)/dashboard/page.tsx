@@ -66,10 +66,12 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Cabeçalho */}
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-0.5 text-sm text-gray-500">
-          Visão geral da paróquia
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold text-[#81090A]">
+          Bom dia, coordenador 👋
+        </h1>
+        <p className="text-[#6B5B55] text-sm mt-1">
+          Aqui está o resumo das suas pastorais hoje.
         </p>
       </div>
 
@@ -81,7 +83,7 @@ export default async function DashboardPage() {
 
       {/* Cards por ministério */}
       <section aria-label="Ministérios">
-        <h2 className="mb-3 text-sm font-semibold text-gray-700">
+        <h2 className="mb-3 text-sm font-semibold text-[#81090A]">
           Ministérios
         </h2>
         {data.ministerios.length === 0 ? (
