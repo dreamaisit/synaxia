@@ -11,7 +11,7 @@ type CicloAtivo = {
 const STATUS_CONFIG: Record<string, { label: string; classes: string }> = {
   coletando: {
     label: 'Coletando disponibilidades',
-    classes: 'bg-blue-100 text-blue-800',
+    classes: 'bg-[#81090A] text-white',
   },
   fechado: {
     label: 'Fechado',
@@ -48,7 +48,7 @@ type Props = { ciclo: CicloAtivo }
 export default function StatusBarCiclo({ ciclo }: Props) {
   if (!ciclo) {
     return (
-      <div className="flex items-center justify-between rounded-lg border border-dashed border-gray-300 bg-white px-6 py-5">
+      <div className="flex items-center justify-between rounded-lg border border-dashed border-[#BF9B89] bg-[#FAF7F2] px-6 py-5">
         <div>
           <p className="text-sm font-medium text-gray-500">Nenhum ciclo ativo</p>
           <p className="mt-0.5 text-xs text-gray-400">
@@ -56,7 +56,7 @@ export default function StatusBarCiclo({ ciclo }: Props) {
           </p>
         </div>
         {/* Botão será funcional quando a tela de ciclos for implementada */}
-        <span className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white opacity-50 cursor-not-allowed">
+        <span className="rounded-md bg-[#81090A] px-4 py-2 text-sm font-semibold text-white opacity-50 cursor-not-allowed">
           Novo ciclo
         </span>
       </div>
@@ -72,7 +72,7 @@ export default function StatusBarCiclo({ ciclo }: Props) {
   const cobertura = Math.min(100, Math.max(0, ciclo.percentual_cobertura))
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white px-6 py-5">
+    <div className="rounded-lg border border-[#BF9B89] bg-[#FAF7F2] px-6 py-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         {/* Título e badge */}
         <div className="flex items-center gap-3">
@@ -101,14 +101,7 @@ export default function StatusBarCiclo({ ciclo }: Props) {
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
           <div
-            className={[
-              'h-full rounded-full transition-all',
-              cobertura >= 80
-                ? 'bg-green-500'
-                : cobertura >= 50
-                  ? 'bg-yellow-400'
-                  : 'bg-red-400',
-            ].join(' ')}
+            className="h-full rounded-full transition-all bg-[#C99563]"
             style={{ width: `${cobertura}%` }}
           />
         </div>

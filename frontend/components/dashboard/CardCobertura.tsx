@@ -40,11 +40,11 @@ export default function CardCobertura({ ministerio }: Props) {
   const taxa = Math.min(100, Math.max(0, ministerio.taxa_resposta))
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5">
+    <div className="rounded-lg border border-[#BF9B89] bg-[#FAF7F2] p-5">
       {/* Cabeçalho */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-900">
+          <p className="truncate text-sm font-semibold text-[#81090A]">
             {ministerio.nome}
           </p>
           <p className="text-xs text-gray-400 mt-0.5">

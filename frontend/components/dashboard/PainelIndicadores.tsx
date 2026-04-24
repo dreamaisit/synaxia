@@ -9,22 +9,16 @@ type CardProps = {
   titulo: string
   valor: string | number
   descricao: string
-  destaque?: boolean
 }
 
-function KpiCard({ titulo, valor, descricao, destaque }: CardProps) {
+function KpiCard({ titulo, valor, descricao }: CardProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5">
-      <p className="text-sm font-medium text-gray-500">{titulo}</p>
-      <p
-        className={[
-          'mt-1 text-3xl font-bold tabular-nums',
-          destaque ? 'text-blue-600' : 'text-gray-900',
-        ].join(' ')}
-      >
+    <div className="rounded-lg border border-[#BF9B89] bg-[#FAF7F2] p-5">
+      <p className="text-sm font-medium text-[#6B5B55]">{titulo}</p>
+      <p className="mt-1 text-3xl font-bold tabular-nums text-[#81090A]">
         {valor}
       </p>
-      <p className="mt-1 text-xs text-gray-400">{descricao}</p>
+      <p className="mt-1 text-xs text-[#6B5B55]">{descricao}</p>
     </div>
   )
 }
@@ -51,7 +45,6 @@ export default function PainelIndicadores({ indicadores }: Props) {
           titulo="Taxa de resposta"
           valor={`${taxa_resposta_geral}%`}
           descricao="no ciclo ativo"
-          destaque={taxa_resposta_geral >= 80}
         />
         <KpiCard
           titulo="Confirmados"

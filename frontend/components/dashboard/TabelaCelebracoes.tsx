@@ -57,27 +57,27 @@ type Props = { celebracoes: Celebracao[] }
 export default function TabelaCelebracoes({ celebracoes }: Props) {
   return (
     <section aria-label="Próximas celebrações">
-      <h2 className="mb-3 text-sm font-semibold text-gray-700">
+      <h2 className="mb-3 text-sm font-semibold text-[#81090A]">
         Próximas celebrações
       </h2>
 
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-[#BF9B89] bg-white">
         <table className="min-w-full divide-y divide-gray-100 text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-[#FAF7F2]">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-[#6B5B55]">
                 Data
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-[#6B5B55]">
                 Horário
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-[#6B5B55]">
                 Tipo
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-[#6B5B55]">
                 Ministério
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-[#6B5B55]">
                 Escala
               </th>
             </tr>
@@ -93,8 +93,8 @@ export default function TabelaCelebracoes({ celebracoes }: Props) {
                 </td>
               </tr>
             ) : (
-              celebracoes.map((cel) => (
-                <tr key={cel.id} className="hover:bg-gray-50 transition-colors">
+              celebracoes.map((cel, i) => (
+                <tr key={cel.id} className={[i % 2 === 0 ? 'bg-white' : 'bg-[#FAF7F2]', 'transition-colors'].join(' ')}>
                   <td className="whitespace-nowrap px-4 py-3 text-gray-900">
                     {formatarData(cel.data)}
                   </td>
