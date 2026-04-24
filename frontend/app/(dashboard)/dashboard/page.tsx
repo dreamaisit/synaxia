@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api'
+import { createClient } from '@/lib/supabase/server'
 import PainelIndicadores from '@/components/dashboard/PainelIndicadores'
 import StatusBarCiclo from '@/components/dashboard/StatusBarCiclo'
 import CardCobertura from '@/components/dashboard/CardCobertura'
@@ -55,6 +56,14 @@ const EMPTY_DATA: DashboardData = {
 export default async function DashboardPage() {
   let data: DashboardData = EMPTY_DATA
 
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const nome =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    user?.email?.split('@')[0] ||
+    'coordenador'
+
   try {
     data = await apiFetch<DashboardData>('/api/dashboard')
   } catch (err) {
@@ -68,7 +77,7 @@ export default async function DashboardPage() {
       {/* Cabeçalho */}
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-[#81090A]">
-          Bom dia, coordenador 👋
+          Bom dia, {nome}! 👋
         </h1>
         <p className="text-[#6B5B55] text-sm mt-1">
           Aqui está o resumo das suas pastorais hoje.
