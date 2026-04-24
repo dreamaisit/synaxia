@@ -33,12 +33,15 @@ export default function LoginPage() {
     <div className="flex min-h-screen">
 
       {/* Coluna esquerda — apenas desktop */}
-      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-center bg-[#81090A] px-10 text-center">
+      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start pt-16 bg-[#81090A] px-10 text-center">
         <SimboloSynaxia size={80} style={{ filter: 'brightness(0) invert(1)' }} />
         <p className="mt-4 font-serif text-3xl tracking-wide text-white">Synaxia</p>
         <p className="mt-2 text-sm text-white/70">
           Servindo juntos, com ordem e comunhão
         </p>
+        <div className="mt-auto pt-8 text-white/40 text-xs text-center">
+          Synaxia © 2026 · Feito com ✦ para servir melhor
+        </div>
       </div>
 
       {/* Coluna direita */}
@@ -93,6 +96,10 @@ export default function LoginPage() {
             >
               {pending ? 'Entrando…' : 'Entrar'}
             </button>
+
+            <p className="text-center text-xs text-[#6B5B55] mt-4">
+              Primeiro acesso? Verifique seu e-mail ou WhatsApp para suas credenciais.
+            </p>
           </form>
         </div>
       </div>
