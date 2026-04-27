@@ -15,7 +15,7 @@ export default async function OnboardingPage() {
     .single()
 
   const tipo: 'paroaco' | 'coordenador' =
-    usuario?.papel === 'paroaco' ? 'paroaco' : 'coordenador'
+    usuario?.papel === 'paroco' ? 'paroaco' : 'coordenador'
 
   const nomeUsuario =
     user.user_metadata?.full_name ??

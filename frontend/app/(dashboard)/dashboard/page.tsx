@@ -67,7 +67,7 @@ export default async function DashboardPage() {
     .eq('id', user?.id ?? '')
     .single()
 
-  if (usuario && ['paroaco', 'coordenador'].includes(usuario.papel)) {
+  if (usuario && ['paroco', 'coordenador'].includes(usuario.papel)) {
     const { data: paroquia } = await supabase
       .from('paroquias')
       .select('onboarding_completo')
