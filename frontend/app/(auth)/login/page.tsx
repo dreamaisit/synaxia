@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useActionState } from 'react'
 import { signIn, type SignInState } from './actions'
 
@@ -33,39 +34,44 @@ export default function LoginPage() {
     <div className="flex min-h-screen">
 
       {/* Coluna esquerda — apenas desktop */}
-      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start overflow-y-auto pt-16 bg-[#81090A] px-10 text-center">
-        <SimboloSynaxia size={64} />
-        <p className="mt-4 font-serif text-3xl tracking-wide text-white">Synaxia</p>
+      <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start overflow-y-auto pt-8 bg-[#C99563] px-10 text-center">
+        <Image
+          src="/logo-vertical.png"
+          alt="Synaxia"
+          width={280}
+          height={310}
+          priority
+        />
 
-        <p className="mt-4 text-xl text-white font-medium text-center">
+        <p className="mt-4 text-xl text-[#81090A] font-medium text-center">
           Servindo juntos, com ordem e comunhão
         </p>
-        <div className="w-16 h-0.5 bg-[#C99563] mx-auto mt-3 mb-6" />
+        <div className="w-16 h-0.5 bg-[#81090A]/30 mx-auto mt-3 mb-6" />
 
         <div className="grid grid-cols-2 gap-3 w-full">
-          <div className="bg-white/10 rounded-xl p-4 text-left">
-            <span className="text-2xl">🙏</span>
-            <p className="text-white font-semibold text-sm mt-2">Escalas justas</p>
-            <p className="text-white/60 text-xs mt-1">Geradas automaticamente com rotatividade</p>
+          <div className="bg-[#81090A]/10 rounded-xl border border-white/20 p-4 text-left">
+            <span className="text-2xl text-[#81090A]">🙏</span>
+            <p className="text-[#81090A] font-semibold text-sm mt-2">Escalas justas</p>
+            <p className="text-[#81090A]/70 text-xs mt-1">Geradas automaticamente com rotatividade</p>
           </div>
-          <div className="bg-white/10 rounded-xl p-4 text-left">
-            <span className="text-2xl">📱</span>
-            <p className="text-white font-semibold text-sm mt-2">WhatsApp integrado</p>
-            <p className="text-white/60 text-xs mt-1">Confirmações e trocas sem sair do app</p>
+          <div className="bg-[#81090A]/10 rounded-xl border border-white/20 p-4 text-left">
+            <span className="text-2xl text-[#81090A]">📱</span>
+            <p className="text-[#81090A] font-semibold text-sm mt-2">WhatsApp integrado</p>
+            <p className="text-[#81090A]/70 text-xs mt-1">Confirmações e trocas sem sair do app</p>
           </div>
-          <div className="bg-white/10 rounded-xl p-4 text-left">
-            <span className="text-2xl">📖</span>
-            <p className="text-white font-semibold text-sm mt-2">Leituras automáticas</p>
-            <p className="text-white/60 text-xs mt-1">Textos do dia em cada celebração</p>
+          <div className="bg-[#81090A]/10 rounded-xl border border-white/20 p-4 text-left">
+            <span className="text-2xl text-[#81090A]">📖</span>
+            <p className="text-[#81090A] font-semibold text-sm mt-2">Leituras automáticas</p>
+            <p className="text-[#81090A]/70 text-xs mt-1">Textos do dia em cada celebração</p>
           </div>
-          <div className="bg-white/10 rounded-xl p-4 text-left">
-            <span className="text-2xl">📋</span>
-            <p className="text-white font-semibold text-sm mt-2">Programação litúrgica</p>
-            <p className="text-white/60 text-xs mt-1">Documento mensal gerado em minutos</p>
+          <div className="bg-[#81090A]/10 rounded-xl border border-white/20 p-4 text-left">
+            <span className="text-2xl text-[#81090A]">📋</span>
+            <p className="text-[#81090A] font-semibold text-sm mt-2">Programação litúrgica</p>
+            <p className="text-[#81090A]/70 text-xs mt-1">Documento mensal gerado em minutos</p>
           </div>
         </div>
 
-        <div className="mt-auto pt-6 text-white/30 text-xs text-center">
+        <div className="mt-auto pt-6 text-[#81090A]/40 text-xs text-center">
           Synaxia © 2026 · Feito com ✦ para servir melhor
         </div>
       </div>
