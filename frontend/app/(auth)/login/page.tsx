@@ -34,30 +34,38 @@ export default function LoginPage() {
 
       {/* Coluna esquerda — apenas desktop */}
       <div className="hidden md:flex md:w-2/5 flex-col items-center justify-start overflow-y-auto pt-16 bg-[#81090A] px-10 text-center">
-        <SimboloSynaxia size={56} style={{ filter: 'brightness(0) invert(1)' }} />
-        <p className="mt-3 font-serif text-2xl tracking-wide text-white">Synaxia</p>
-        <p className="mt-3 text-sm text-white/70">
+        <SimboloSynaxia size={64} />
+        <p className="mt-4 font-serif text-3xl tracking-wide text-white">Synaxia</p>
+
+        <p className="mt-4 text-xl text-white font-medium text-center">
           Servindo juntos, com ordem e comunhão
         </p>
-        <div className="mt-6 space-y-3 w-full text-left">
-          <div className="flex items-start gap-2">
-            <span className="text-[#C99563]">✦</span>
-            <span className="text-white/80 text-sm">Escalas geradas automaticamente com justiça</span>
+        <div className="w-16 h-0.5 bg-[#C99563] mx-auto mt-3 mb-6" />
+
+        <div className="grid grid-cols-2 gap-3 w-full">
+          <div className="bg-white/10 rounded-xl p-4 text-left">
+            <span className="text-2xl">🙏</span>
+            <p className="text-white font-semibold text-sm mt-2">Escalas justas</p>
+            <p className="text-white/60 text-xs mt-1">Geradas automaticamente com rotatividade</p>
           </div>
-          <div className="flex items-start gap-2">
-            <span className="text-[#C99563]">✦</span>
-            <span className="text-white/80 text-sm">Confirmações e trocas pelo WhatsApp</span>
+          <div className="bg-white/10 rounded-xl p-4 text-left">
+            <span className="text-2xl">📱</span>
+            <p className="text-white font-semibold text-sm mt-2">WhatsApp integrado</p>
+            <p className="text-white/60 text-xs mt-1">Confirmações e trocas sem sair do app</p>
           </div>
-          <div className="flex items-start gap-2">
-            <span className="text-[#C99563]">✦</span>
-            <span className="text-white/80 text-sm">Leituras litúrgicas automáticas</span>
+          <div className="bg-white/10 rounded-xl p-4 text-left">
+            <span className="text-2xl">📖</span>
+            <p className="text-white font-semibold text-sm mt-2">Leituras automáticas</p>
+            <p className="text-white/60 text-xs mt-1">Textos do dia em cada celebração</p>
           </div>
-          <div className="flex items-start gap-2">
-            <span className="text-[#C99563]">✦</span>
-            <span className="text-white/80 text-sm">Programação litúrgica em minutos</span>
+          <div className="bg-white/10 rounded-xl p-4 text-left">
+            <span className="text-2xl">📋</span>
+            <p className="text-white font-semibold text-sm mt-2">Programação litúrgica</p>
+            <p className="text-white/60 text-xs mt-1">Documento mensal gerado em minutos</p>
           </div>
         </div>
-        <div className="mt-auto pt-8 text-white/40 text-xs text-center">
+
+        <div className="mt-auto pt-6 text-white/30 text-xs text-center">
           Synaxia © 2026 · Feito com ✦ para servir melhor
         </div>
       </div>
