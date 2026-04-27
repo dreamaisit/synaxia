@@ -15,6 +15,8 @@ import excecoesRoutes from './routes/excecoes.js'
 import ciclosRoutes from './routes/ciclos.js'
 import celebracoesRoutes from './routes/celebracoes.js'
 import substituicoesRoutes from './routes/substituicoes.js'
+import horariosMissaRoutes from './routes/horariosMissa.js'
+import onboardingRoutes    from './routes/onboarding.js'
 import { setMessagingImpl } from './messaging/index.js'
 
 export async function buildServer() {
@@ -44,6 +46,8 @@ export async function buildServer() {
   await fastify.register(ciclosRoutes,       { prefix: '/api/ciclos' })
   await fastify.register(celebracoesRoutes,    { prefix: '/api/celebracoes' })
   await fastify.register(substituicoesRoutes, { prefix: '/api/substituicoes' })
+  await fastify.register(horariosMissaRoutes, { prefix: '/api/horarios-missa' })
+  await fastify.register(onboardingRoutes,    { prefix: '/api/onboarding' })
   await fastify.register(webhooksRoutes,       { prefix: '/webhooks' })
 
   // Health check
