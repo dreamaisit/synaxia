@@ -5,12 +5,11 @@ import { convidarCoordenadores } from '@/app/(onboarding)/onboarding/actions'
 
 type Convite = {
   nome: string
-  email: string
   whatsapp: string
   ministerio: string
 }
 
-const CONVITE_VAZIO: Convite = { nome: '', email: '', whatsapp: '', ministerio: '' }
+const CONVITE_VAZIO: Convite = { nome: '', whatsapp: '', ministerio: '' }
 
 type Props = {
   onAvancar: (count: number) => void
@@ -39,9 +38,11 @@ export default function PassoConviteCoordenadores({ onAvancar, ministeriosAtivos
   async function handleEnviar() {
     setSalvando(true)
     setErro(null)
-    const preenchidos = convites.filter((c) => c.nome.trim() && c.email.trim())
+    const preenchidos = convites.filter((c) => c.nome.trim() && c.whatsapp.trim())
     if (preenchidos.length > 0) {
-      const result = await convidarCoordenadores(preenchidos)
+      const result = await convidarCoordenadores(
+        preenchidos.map((c) => ({ ...c, email: '' })),
+      )
       if (result?.error) {
         setErro(result.error)
         setSalvando(false)
@@ -63,7 +64,7 @@ export default function PassoConviteCoordenadores({ onAvancar, ministeriosAtivos
 
       <div className="space-y-3 mb-4">
         {convites.map((convite, i) => (
-          <div key={i} className="grid grid-cols-[1fr_1fr_1fr_1fr_auto] gap-2 items-start">
+          <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-start">
             <div>
               {i === 0 && <label className="block text-xs text-gray-400 mb-1">Nome</label>}
               <input
@@ -71,17 +72,6 @@ export default function PassoConviteCoordenadores({ onAvancar, ministeriosAtivos
                 placeholder="Nome"
                 value={convite.nome}
                 onChange={(e) => atualizar(i, 'nome', e.target.value)}
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
-                           focus:border-[#81090A] focus:outline-none focus:ring-1 focus:ring-[#81090A]"
-              />
-            </div>
-            <div>
-              {i === 0 && <label className="block text-xs text-gray-400 mb-1">E-mail</label>}
-              <input
-                type="email"
-                placeholder="email@exemplo.com"
-                value={convite.email}
-                onChange={(e) => atualizar(i, 'email', e.target.value)}
                 className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm
                            focus:border-[#81090A] focus:outline-none focus:ring-1 focus:ring-[#81090A]"
               />

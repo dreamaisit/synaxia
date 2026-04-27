@@ -83,7 +83,7 @@ export default function WizardOrchestrator({ tipo, nomeUsuario }: Props) {
     }
 
     switch (passo) {
-      case 1: return <PassoBemVindo tipo="paroaco" nomeUsuario={nomeUsuario} onAvancar={avancar} />
+      case 1: return <PassoBemVindo tipo="paroaco" nomeUsuario="Padre" onAvancar={avancar} />
       case 2: return <PassoDadosParoquia onAvancar={avancar} />
       case 3: return <PassoHorariosMissa onAvancar={avancar} />
       case 4: return (

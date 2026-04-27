@@ -102,3 +102,8 @@ export async function concluirOnboarding(): Promise<void> {
   await apiFetch('/api/onboarding/concluir', { method: 'POST' })
   redirect('/dashboard')
 }
+
+// Variante sem redirect — usada quando o componente controla a navegação
+export async function marcarOnboardingCompleto(): Promise<void> {
+  await apiFetch('/api/onboarding/concluir', { method: 'POST' })
+}

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { concluirOnboarding } from '@/app/(onboarding)/onboarding/actions'
+import { useRouter } from 'next/navigation'
+import { concluirOnboarding, marcarOnboardingCompleto } from '@/app/(onboarding)/onboarding/actions'
 
 type Props = {
   tipo: 'paroaco' | 'coordenador'
@@ -10,11 +11,24 @@ type Props = {
 }
 
 export default function PassoConcluido({ tipo, totalMisterios, totalConvites }: Props) {
+  const router = useRouter()
   const [salvando, setSalvando] = useState(false)
 
   async function handleConcluir() {
     setSalvando(true)
     await concluirOnboarding()
+  }
+
+  async function handleCriarAgora() {
+    setSalvando(true)
+    await marcarOnboardingCompleto()
+    router.push('/dashboard/programacao')
+  }
+
+  async function handleFazerDepois() {
+    setSalvando(true)
+    await marcarOnboardingCompleto()
+    router.push('/dashboard')
   }
 
   return (
@@ -54,22 +68,53 @@ export default function PassoConcluido({ tipo, totalMisterios, totalConvites }: 
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={handleConcluir}
-        disabled={salvando}
-        className="w-full rounded-lg bg-[#81090A] px-6 py-3 text-base font-medium
-                   text-white hover:bg-[#6B0808] transition-colors
-                   disabled:opacity-50 disabled:cursor-not-allowed mb-3"
-      >
-        {salvando ? 'Abrindo painel…' : 'Ir para o painel'}
-      </button>
+      {tipo === 'coordenador' && (
+        <button
+          type="button"
+          onClick={handleConcluir}
+          disabled={salvando}
+          className="w-full rounded-lg bg-[#81090A] px-6 py-3 text-base font-medium
+                     text-white hover:bg-[#6B0808] transition-colors
+                     disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {salvando ? 'Abrindo painel…' : 'Ir para o painel'}
+        </button>
+      )}
 
       {tipo === 'paroaco' && (
-        <p className="text-xs text-[#6B5B55]/60">
-          Dica: agora crie sua primeira{' '}
-          <span className="text-[#81090A]">Programação Litúrgica</span>
-        </p>
+        <div className="mt-2 p-4 bg-[#FAF7F2] rounded-xl border border-[#C99563]/30 text-left">
+          <p className="text-sm font-medium text-[#81090A] mb-1">
+            Deseja criar a Programação Litúrgica agora?
+          </p>
+          <p className="text-xs text-[#6B5B55] mb-3">
+            O documento mensal com todas as celebrações,
+            leituras e orientações para sua equipe.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleCriarAgora}
+              disabled={salvando}
+              className="flex-1 rounded-lg bg-[#81090A] px-4 py-2
+                         text-sm font-medium text-white
+                         hover:bg-[#6B0808] transition-colors
+                         disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Criar agora
+            </button>
+            <button
+              type="button"
+              onClick={handleFazerDepois}
+              disabled={salvando}
+              className="flex-1 rounded-lg border border-gray-200
+                         px-4 py-2 text-sm text-gray-400
+                         hover:text-gray-600 transition-colors
+                         disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Fazer depois
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )
