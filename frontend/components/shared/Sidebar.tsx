@@ -11,6 +11,7 @@ const navItems = [
   { href: '/dashboard/ciclos',           label: 'Ciclos' },
   { href: '/dashboard/escalas',          label: 'Escalas' },
   { href: '/dashboard/substituicoes',    label: 'Substituições' },
+  { href: '/dashboard/configuracoes',    label: 'Configurações' },
 ]
 
 export default function Sidebar() {

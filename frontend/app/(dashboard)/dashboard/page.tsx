@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import { apiFetch } from '@/lib/api'
 import { createClient } from '@/lib/supabase/server'
 import PainelIndicadores from '@/components/dashboard/PainelIndicadores'
@@ -58,6 +59,26 @@ export default async function DashboardPage() {
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+
+  // Guard de onboarding: pároco ou coordenador sem setup concluído
+  const { data: usuario } = await supabase
+    .from('usuarios')
+    .select('papel, paroquia_id')
+    .eq('id', user?.id ?? '')
+    .single()
+
+  if (usuario && ['paroaco', 'coordenador'].includes(usuario.papel)) {
+    const { data: paroquia } = await supabase
+      .from('paroquias')
+      .select('onboarding_completo')
+      .eq('id', usuario.paroquia_id)
+      .single()
+
+    if (paroquia && !paroquia.onboarding_completo) {
+      redirect('/onboarding')
+    }
+  }
+
   const nome =
     user?.user_metadata?.full_name ||
     user?.user_metadata?.name ||
