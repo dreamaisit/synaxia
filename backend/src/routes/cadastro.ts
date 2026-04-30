@@ -37,11 +37,14 @@ const cadastroRoutes: FastifyPluginAsync = async (fastify) => {
       .from('usuarios')
       .insert({
         id:          authData.user.id,
+        nome:        nome,
+        email:       email,
         papel:       'paroco',
         paroquia_id: null,
       })
 
     if (dbError) {
+      fastify.log.error({ dbError }, 'Erro ao inserir usuário no banco')
       // Rollback: remove o usuário do Auth para não deixar órfão
       await request.supabase.auth.admin.deleteUser(authData.user.id)
       return reply.status(500).send({ error: 'Erro ao registrar usuário. Tente novamente.' })
