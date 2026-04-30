@@ -68,6 +68,11 @@ export default async function DashboardPage() {
     .single()
 
   if (usuario && ['paroco', 'coordenador'].includes(usuario.papel)) {
+    // Sem paróquia vinculada → wizard ainda não iniciado
+    if (!usuario.paroquia_id) {
+      redirect('/onboarding')
+    }
+
     const { data: paroquia } = await supabase
       .from('paroquias')
       .select('onboarding_completo')

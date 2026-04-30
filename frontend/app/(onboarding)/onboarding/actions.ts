@@ -4,9 +4,30 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { apiFetch } from '@/lib/api'
 
-// ── Passo 2 — Dados da paróquia (pároco) ─────────────────────────────────────
+// ── Passo 2 — Dados da paróquia (pároco, onboarding) — cria ou atualiza ──────
 export type DadosParoquiaState = { error?: string } | null
 
+export async function criarParoquia(
+  _prev: DadosParoquiaState,
+  formData: FormData,
+): Promise<DadosParoquiaState> {
+  const payload = {
+    nome:     formData.get('nome')     as string,
+    cidade:   formData.get('cidade')   as string,
+    diocese:  formData.get('diocese')  as string,
+    telefone: formData.get('telefone') as string,
+  }
+
+  try {
+    // POST faz upsert: cria se não existe, atualiza se já existe
+    await apiFetch('/api/paroquias', { method: 'POST', body: JSON.stringify(payload) })
+    return null
+  } catch {
+    return { error: 'Não foi possível salvar os dados. Tente novamente.' }
+  }
+}
+
+// Alias mantido para a página de Configurações (usa PATCH diretamente)
 export async function salvarDadosParoquia(
   _prev: DadosParoquiaState,
   formData: FormData,

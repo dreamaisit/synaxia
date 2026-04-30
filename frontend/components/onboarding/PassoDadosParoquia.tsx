@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useRef } from 'react'
-import { salvarDadosParoquia, type DadosParoquiaState } from '@/app/(onboarding)/onboarding/actions'
+import { criarParoquia, type DadosParoquiaState } from '@/app/(onboarding)/onboarding/actions'
 
 type Props = {
   onAvancar: () => void
@@ -10,7 +10,7 @@ type Props = {
 export default function PassoDadosParoquia({ onAvancar }: Props) {
   const submitted = useRef(false)
   const [state, action, pending] = useActionState<DadosParoquiaState, FormData>(
-    salvarDadosParoquia,
+    criarParoquia,
     null,
   )
 
