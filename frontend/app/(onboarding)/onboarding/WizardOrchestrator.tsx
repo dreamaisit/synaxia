@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useActionState, useEffect } from 'react'
+import { useState, useActionState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import BarraProgresso from '@/components/onboarding/BarraProgresso'
 import PassoBemVindo from '@/components/onboarding/PassoBemVindo'
@@ -12,12 +12,13 @@ import PassoConcluido from '@/components/onboarding/PassoConcluido'
 import { trocarSenha, type TrocaSenhaState } from './actions'
 
 function PassoTrocaSenha({ onAvancar }: { onAvancar: () => void }) {
+  const submitted = useRef(false)
   const [state, action, pending] = useActionState<TrocaSenhaState, FormData>(
     trocarSenha, null,
   )
 
   useEffect(() => {
-    if (state === null && !pending) onAvancar()
+    if (submitted.current && state === null && !pending) onAvancar()
   }, [state, pending, onAvancar])
 
   return (
@@ -26,7 +27,7 @@ function PassoTrocaSenha({ onAvancar }: { onAvancar: () => void }) {
       <p className="text-sm text-[#6B5B55] mb-6">
         Crie uma senha segura para acessar o Synaxia.
       </p>
-      <form action={action} className="space-y-4">
+      <form action={(fd) => { submitted.current = true; action(fd) }} className="space-y-4">
         <div>
           <label htmlFor="senha" className="block text-sm font-medium text-[#6B5B55] mb-1">
             Nova senha <span className="text-[#81090A]">*</span>

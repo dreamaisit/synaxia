@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { salvarDadosParoquia, type DadosParoquiaState } from '@/app/(onboarding)/onboarding/actions'
 
 type Props = {
@@ -8,13 +8,14 @@ type Props = {
 }
 
 export default function PassoDadosParoquia({ onAvancar }: Props) {
+  const submitted = useRef(false)
   const [state, action, pending] = useActionState<DadosParoquiaState, FormData>(
     salvarDadosParoquia,
     null,
   )
 
   useEffect(() => {
-    if (state === null && !pending) onAvancar()
+    if (submitted.current && state === null && !pending) onAvancar()
   }, [state, pending, onAvancar])
 
   return (
@@ -24,7 +25,7 @@ export default function PassoDadosParoquia({ onAvancar }: Props) {
         Essas informações aparecerão na programação litúrgica.
       </p>
 
-      <form action={action} className="space-y-4">
+      <form action={(fd) => { submitted.current = true; action(fd) }} className="space-y-4">
         <div>
           <label htmlFor="nome" className="block text-sm font-medium text-[#6B5B55] mb-1">
             Nome da paróquia <span className="text-[#81090A]">*</span>
