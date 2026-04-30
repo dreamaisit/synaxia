@@ -100,11 +100,12 @@ export default function LoginPage() {
           <form action={action} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-cinza-quente">
-                E-mail
+                E-mail ou WhatsApp
               </label>
               <input
-                id="email" name="email" type="email"
-                required autoComplete="email"
+                id="email" name="email" type="text"
+                required autoComplete="username"
+                placeholder="email@exemplo.com ou 11999999999"
                 className="mt-1 block w-full rounded-md border border-bege px-3 py-2
                            text-sm shadow-sm focus:border-vinho focus:outline-none
                            focus:ring-1 focus:ring-vinho"

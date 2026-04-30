@@ -117,8 +117,8 @@ export default function PassoDadosParoquia({ onAvancar }: Props) {
               className="rounded-lg border border-gray-200 px-2 py-2 text-sm
                          focus:border-[#81090A] focus:outline-none focus:ring-1 focus:ring-[#81090A]"
             >
-              {CODIGOS_PAIS.map(({ code, flag, label }) => (
-                <option key={code} value={code}>{flag} {code} {label}</option>
+              {CODIGOS_PAIS.map(({ code, flag }) => (
+                <option key={code} value={code}>{flag} {code}</option>
               ))}
             </select>
             <input

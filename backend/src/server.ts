@@ -17,6 +17,8 @@ import celebracoesRoutes from './routes/celebracoes.js'
 import substituicoesRoutes from './routes/substituicoes.js'
 import cadastroRoutes            from './routes/cadastro.js'
 import cadastroCoordenadorRoutes from './routes/cadastroCoordenador.js'
+import usuariosRoutes            from './routes/usuarios.js'
+import resolverLoginRoutes       from './routes/resolverLogin.js'
 import horariosMissaRoutes from './routes/horariosMissa.js'
 import onboardingRoutes    from './routes/onboarding.js'
 import { setMessagingImpl } from './messaging/index.js'
@@ -50,6 +52,8 @@ export async function buildServer() {
   await fastify.register(substituicoesRoutes, { prefix: '/api/substituicoes' })
   await fastify.register(cadastroRoutes,            { prefix: '/api/auth/cadastro' })
   await fastify.register(cadastroCoordenadorRoutes, { prefix: '/api/auth/cadastro-coordenador' })
+  await fastify.register(usuariosRoutes,            { prefix: '/api/usuarios' })
+  await fastify.register(resolverLoginRoutes,        { prefix: '/api/auth/resolver-login' })
   await fastify.register(horariosMissaRoutes, { prefix: '/api/horarios-missa' })
   await fastify.register(onboardingRoutes,    { prefix: '/api/onboarding' })
   await fastify.register(webhooksRoutes,       { prefix: '/webhooks' })

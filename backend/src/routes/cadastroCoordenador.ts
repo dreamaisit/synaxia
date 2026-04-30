@@ -54,6 +54,7 @@ const cadastroCoordenadorRoutes: FastifyPluginAsync = async (fastify) => {
         email,
         papel:       'coordenador',
         paroquia_id: request.paroquiaId,
+        username:    digitos,
       })
 
     if (dbError) {
@@ -67,10 +68,10 @@ const cadastroCoordenadorRoutes: FastifyPluginAsync = async (fastify) => {
     const mensagem =
       `Olá ${nome}! 👋\n` +
       `Você foi convidado(a) para coordenar *${ministerio}* na *${nomeParoquia}* pelo Synaxia.\n\n` +
-      `Acesse o sistema em: ${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/login\n` +
-      `Login: ${email}\n` +
+      `Acesse: ${process.env.FRONTEND_URL ?? 'http://localhost:3000'}/login\n` +
+      `Usuário: ${digitos}\n` +
       `Senha temporária: ${senha}\n\n` +
-      `No primeiro acesso, você será solicitado(a) a criar uma nova senha. 🙏`
+      `No primeiro acesso, você criará seu usuário e nova senha. 🙏`
 
     await messaging.sendText(digitos, mensagem).catch((err) => {
       fastify.log.warn({ err }, 'Falha ao enviar WhatsApp de convite — prosseguindo mesmo assim')

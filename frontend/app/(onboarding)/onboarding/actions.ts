@@ -49,7 +49,40 @@ export async function salvarDadosParoquia(
   }
 }
 
-// ── Passo 2 — Troca de senha (coordenador) ───────────────────────────────────
+// ── Passo 2 — Primeiro acesso do coordenador (WhatsApp + nova senha) ─────────
+export type PrimeiroAcessoState = { error?: string } | null
+
+export async function salvarPrimeiroAcesso(
+  _prev: PrimeiroAcessoState,
+  formData: FormData,
+): Promise<PrimeiroAcessoState> {
+  const username = formData.get('username') as string
+  const senha    = formData.get('senha')    as string
+  const confirma = formData.get('confirma') as string
+
+  if (senha !== confirma) return { error: 'As senhas não coincidem.' }
+  if (senha.length < 8)   return { error: 'A senha deve ter ao menos 8 caracteres.' }
+
+  const digitos = username.replace(/\D/g, '')
+  if (digitos.length < 8) return { error: 'Informe um número de WhatsApp válido.' }
+
+  try {
+    await apiFetch('/api/usuarios/me', {
+      method: 'PATCH',
+      body: JSON.stringify({ username: digitos }),
+    })
+  } catch {
+    return { error: 'Não foi possível salvar o número de WhatsApp.' }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ password: senha })
+  if (error) return { error: 'Não foi possível atualizar a senha. Tente novamente.' }
+
+  return null
+}
+
+// Mantido para compatibilidade — não mais usado no wizard, mas disponível
 export type TrocaSenhaState = { error?: string } | null
 
 export async function trocarSenha(

@@ -10,7 +10,7 @@ export default async function OnboardingPage() {
 
   const { data: usuario } = await supabase
     .from('usuarios')
-    .select('papel')
+    .select('papel, username')
     .eq('id', user.id)
     .single()
 
@@ -23,5 +23,11 @@ export default async function OnboardingPage() {
     user.email?.split('@')[0] ??
     'coordenador'
 
-  return <WizardOrchestrator tipo={tipo} nomeUsuario={nomeUsuario} />
+  return (
+    <WizardOrchestrator
+      tipo={tipo}
+      nomeUsuario={nomeUsuario}
+      usernameInicial={usuario?.username ?? undefined}
+    />
+  )
 }
