@@ -2,16 +2,7 @@
 
 import { useState, useActionState, useEffect, useRef } from 'react'
 import { criarParoquia, type DadosParoquiaState } from '@/app/(onboarding)/onboarding/actions'
-
-const CODIGOS_PAIS = [
-  { code: '+55', flag: '🇧🇷', label: 'Brasil' },
-  { code: '+1',  flag: '🇺🇸', label: 'EUA' },
-  { code: '+351',flag: '🇵🇹', label: 'Portugal' },
-  { code: '+54', flag: '🇦🇷', label: 'Argentina' },
-  { code: '+595',flag: '🇵🇾', label: 'Paraguai' },
-  { code: '+591',flag: '🇧🇴', label: 'Bolívia' },
-  { code: '+598',flag: '🇺🇾', label: 'Uruguai' },
-]
+import SeletorPais from '@/components/ui/SeletorPais'
 
 function formatarCNPJ(v: string) {
   return v.replace(/\D/g, '')
@@ -111,16 +102,7 @@ export default function PassoDadosParoquia({ onAvancar }: Props) {
         <div>
           <label className="block text-sm font-medium text-[#6B5B55] mb-1">WhatsApp</label>
           <div className="flex gap-2">
-            <select
-              value={codPais}
-              onChange={(e) => setCodPais(e.target.value)}
-              className="rounded-lg border border-gray-200 px-2 py-2 text-sm
-                         focus:border-[#81090A] focus:outline-none focus:ring-1 focus:ring-[#81090A]"
-            >
-              {CODIGOS_PAIS.map(({ code, flag }) => (
-                <option key={code} value={code}>{flag} {code}</option>
-              ))}
-            </select>
+            <SeletorPais value={codPais} onChange={setCodPais} />
             <input
               type="tel" inputMode="numeric"
               placeholder="(11) 99999-9999"
@@ -128,9 +110,10 @@ export default function PassoDadosParoquia({ onAvancar }: Props) {
               onChange={(e) => setWhatsappNum(formatarWhatsApp(e.target.value))}
               className={`flex-1 ${inputCls}`}
             />
-            {/* Valor final concatenado enviado ao backend */}
             <input type="hidden" name="whatsapp"
-              value={whatsappNum ? `${codPais}${whatsappNum.replace(/\D/g, '')}` : ''} />
+              value={whatsappNum
+                ? `${codPais.replace('+', '')}${whatsappNum.replace(/\D/g, '')}`
+                : ''} />
           </div>
         </div>
 

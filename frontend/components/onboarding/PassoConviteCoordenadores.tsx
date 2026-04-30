@@ -2,16 +2,7 @@
 
 import { useState } from 'react'
 import { convidarCoordenadores } from '@/app/(onboarding)/onboarding/actions'
-
-const CODIGOS_PAIS = [
-  { code: '+55',  flag: '🇧🇷', label: 'Brasil' },
-  { code: '+1',   flag: '🇺🇸', label: 'EUA' },
-  { code: '+351', flag: '🇵🇹', label: 'Portugal' },
-  { code: '+54',  flag: '🇦🇷', label: 'Argentina' },
-  { code: '+595', flag: '🇵🇾', label: 'Paraguai' },
-  { code: '+591', flag: '🇧🇴', label: 'Bolívia' },
-  { code: '+598', flag: '🇺🇾', label: 'Uruguai' },
-]
+import SeletorPais from '@/components/ui/SeletorPais'
 
 function formatarWhatsApp(v: string) {
   return v.replace(/\D/g, '')
@@ -67,8 +58,7 @@ export default function PassoConviteCoordenadores({ onAvancar, ministeriosAtivos
       .filter((c) => c.nome.trim() && c.numeroWpp.trim())
       .map((c) => ({
         nome:       c.nome,
-        email:      '',
-        whatsapp:   `${c.codPais}${c.numeroWpp.replace(/\D/g, '')}`,
+        whatsapp:   `${c.codPais.replace('+', '')}${c.numeroWpp.replace(/\D/g, '')}`,
         ministerio: c.ministerio,
       }))
 
@@ -111,16 +101,10 @@ export default function PassoConviteCoordenadores({ onAvancar, ministeriosAtivos
             <div>
               {i === 0 && <label className="block text-xs text-gray-400 mb-1">WhatsApp</label>}
               <div className="flex gap-1">
-                <select
+                <SeletorPais
                   value={convite.codPais}
-                  onChange={(e) => atualizar(i, 'codPais', e.target.value)}
-                  className="rounded-lg border border-gray-200 px-1.5 py-2 text-sm
-                             focus:border-[#81090A] focus:outline-none focus:ring-1 focus:ring-[#81090A]"
-                >
-                  {CODIGOS_PAIS.map(({ code, flag }) => (
-                    <option key={code} value={code}>{flag} {code}</option>
-                  ))}
-                </select>
+                  onChange={(v) => atualizar(i, 'codPais', v)}
+                />
                 <input type="tel" inputMode="numeric"
                   placeholder="(11) 99999-9999"
                   value={convite.numeroWpp}

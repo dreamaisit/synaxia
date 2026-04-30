@@ -147,14 +147,14 @@ export async function salvarMisterios(
 export type ConviteState = { error?: string } | null
 
 export async function convidarCoordenadores(
-  coordenadores: Array<{ nome: string; email: string; whatsapp: string; ministerio: string }>,
+  coordenadores: Array<{ nome: string; whatsapp: string; ministerio: string }>,
 ): Promise<ConviteState> {
   try {
     await Promise.all(
       coordenadores.map((c) =>
         apiFetch('/api/auth/cadastro-coordenador/', {
           method: 'POST',
-          body: JSON.stringify({ nome: c.nome, whatsapp: c.whatsapp, ministerio: c.ministerio }),
+          body: JSON.stringify({ nome: c.nome, whatsapp: c.whatsapp, ministerio: c.ministerio  }),
         }),
       ),
     )
