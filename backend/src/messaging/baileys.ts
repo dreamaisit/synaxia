@@ -4,6 +4,11 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   type WASocket,
 } from '@whiskeysockets/baileys'
+
+// Remove sufixos de JID do WhatsApp, retornando apenas dígitos
+function extrairNumero(jid: string): string {
+  return jid.replace(/@s\.whatsapp\.net|@lid|@g\.us/g, '')
+}
 import { Boom } from '@hapi/boom'
 import qrcode from 'qrcode-terminal'
 import type { MessagingService } from './index.js'
@@ -77,6 +82,8 @@ export class BaileysMessagingService implements MessagingService {
 
     // ── Mensagens inbound ─────────────────────────────────────────────────────
     sock.ev.on('messages.upsert', async ({ messages, type }) => {
+      console.log('[Baileys] messages.upsert recebido:', JSON.stringify({ type, count: messages.length }))
+
       // Ignora histórico de mensagens — só processa novas
       if (type !== 'notify') return
 
@@ -87,16 +94,26 @@ export class BaileysMessagingService implements MessagingService {
       }
 
       for (const msg of messages) {
+        console.log('[Baileys] msg:', {
+          from: msg.key.remoteJid,
+          fromMe: msg.key.fromMe,
+          type,
+          text: msg.message?.conversation,
+        })
+        console.log('[Baileys] msg completo:', JSON.stringify(msg.key, null, 2))
+
         // Ignora mensagens enviadas pelo próprio bot
         if (msg.key.fromMe) continue
 
-        const remoteJid = msg.key.remoteJid ?? ''
+        const key = msg.key as typeof msg.key & { addressingMode?: string; remoteJidAlt?: string }
+        const jid = (key.addressingMode === 'lid' && key.remoteJidAlt)
+          ? key.remoteJidAlt
+          : (msg.key.remoteJid ?? '')
 
         // Ignora grupos (JIDs de grupo terminam em @g.us)
-        if (remoteJid.endsWith('@g.us')) continue
+        if (jid.endsWith('@g.us')) continue
 
-        // Extrai número e conteúdo
-        const whatsapp = remoteJid.replace('@s.whatsapp.net', '')
+        const whatsapp = extrairNumero(jid)
         const conteudo =
           msg.message?.conversation ??
           msg.message?.extendedTextMessage?.text ??
