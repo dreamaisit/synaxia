@@ -37,6 +37,14 @@ export default function PassoMisterios({ onAvancar }: Props) {
     })
   }
 
+  function toggleTodos() {
+    setSelecionados((prev) =>
+      prev.size === MINISTERIOS_PADRAO.length
+        ? new Set()
+        : new Set(MINISTERIOS_PADRAO),
+    )
+  }
+
   async function handleSalvar() {
     setSalvando(true)
     setErro(null)
@@ -60,6 +68,17 @@ export default function PassoMisterios({ onAvancar }: Props) {
         Selecione os ministérios que sua paróquia possui.
         Você poderá ativar ou desativar mais tarde.
       </p>
+
+      <div className="flex justify-end mb-2">
+        <button
+          type="button"
+          onClick={toggleTodos}
+          className="text-xs border border-[#81090A] text-[#81090A] rounded-lg px-3 py-1
+                     hover:bg-[#81090A]/5 transition-colors"
+        >
+          {selecionados.size === MINISTERIOS_PADRAO.length ? 'Desmarcar todos' : 'Selecionar todos'}
+        </button>
+      </div>
 
       <div className="grid grid-cols-2 gap-2 mb-6">
         {MINISTERIOS_PADRAO.map((nome) => {

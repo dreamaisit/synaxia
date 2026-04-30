@@ -87,7 +87,7 @@ export default function PassoConcluido({ tipo, totalMisterios, totalConvites }: 
             Deseja criar a Programação Litúrgica agora?
           </p>
           <p className="text-xs text-[#6B5B55] mb-3">
-            O documento mensal com todas as celebrações,
+            O documento com todas as celebrações,
             leituras e orientações para sua equipe.
           </p>
           <div className="flex gap-2">

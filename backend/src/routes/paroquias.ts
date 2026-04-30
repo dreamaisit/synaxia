@@ -6,6 +6,8 @@ const CreateSchema = z.object({
   cidade:   z.string().max(100).optional(),
   diocese:  z.string().max(100).optional(),
   telefone: z.string().max(20).optional(),
+  cnpj:     z.string().max(18).optional(),
+  whatsapp: z.string().max(20).optional(),
 })
 
 const UpdateSchema = z.object({
@@ -13,6 +15,8 @@ const UpdateSchema = z.object({
   cidade:   z.string().max(100).optional(),
   diocese:  z.string().max(100).optional(),
   telefone: z.string().max(20).optional(),
+  cnpj:     z.string().max(18).optional(),
+  whatsapp: z.string().max(20).optional(),
 }).refine(d => Object.keys(d).length > 0, {
   message: 'Informe ao menos um campo para atualizar',
 })
@@ -21,7 +25,7 @@ const paroquiasRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/', { preHandler: [fastify.authenticate] }, async (request) => {
     const { data, error } = await request.supabase
       .from('paroquias')
-      .select('id, nome, cidade, diocese, telefone, onboarding_completo')
+      .select('id, nome, cidade, diocese, telefone, cnpj, whatsapp, onboarding_completo')
       .eq('id', request.paroquiaId)
       .single()
 
@@ -43,7 +47,7 @@ const paroquiasRoutes: FastifyPluginAsync = async (fastify) => {
         .from('paroquias')
         .update(result.data)
         .eq('id', request.paroquiaId)
-        .select('id, nome, cidade, diocese, telefone, onboarding_completo')
+        .select('id, nome, cidade, diocese, telefone, cnpj, whatsapp, onboarding_completo')
         .single()
 
       if (error) throw error
@@ -54,7 +58,7 @@ const paroquiasRoutes: FastifyPluginAsync = async (fastify) => {
     const { data: nova, error: createError } = await request.supabase
       .from('paroquias')
       .insert(result.data)
-      .select('id, nome, cidade, diocese, telefone, onboarding_completo')
+      .select('id, nome, cidade, diocese, telefone, cnpj, whatsapp, onboarding_completo')
       .single()
 
     if (createError) throw createError
@@ -79,7 +83,7 @@ const paroquiasRoutes: FastifyPluginAsync = async (fastify) => {
       .from('paroquias')
       .update(result.data)
       .eq('id', request.paroquiaId)
-      .select('id, nome, cidade, diocese, telefone, onboarding_completo')
+      .select('id, nome, cidade, diocese, telefone, cnpj, whatsapp, onboarding_completo')
       .single()
 
     if (error) throw error

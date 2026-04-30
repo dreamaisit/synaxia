@@ -16,6 +16,8 @@ export async function criarParoquia(
     cidade:   formData.get('cidade')   as string,
     diocese:  formData.get('diocese')  as string,
     telefone: formData.get('telefone') as string,
+    cnpj:     formData.get('cnpj')     as string || undefined,
+    whatsapp: formData.get('whatsapp') as string || undefined,
   }
 
   try {
@@ -112,10 +114,21 @@ export async function salvarMisterios(
 export type ConviteState = { error?: string } | null
 
 export async function convidarCoordenadores(
-  _coordenadores: Array<{ nome: string; email: string; whatsapp: string; ministerio: string }>,
+  coordenadores: Array<{ nome: string; email: string; whatsapp: string; ministerio: string }>,
 ): Promise<ConviteState> {
-  // Placeholder: integração de convite será implementada na sessão de WhatsApp
-  return null
+  try {
+    await Promise.all(
+      coordenadores.map((c) =>
+        apiFetch('/api/auth/cadastro-coordenador/', {
+          method: 'POST',
+          body: JSON.stringify({ nome: c.nome, whatsapp: c.whatsapp, ministerio: c.ministerio }),
+        }),
+      ),
+    )
+    return null
+  } catch {
+    return { error: 'Não foi possível enviar alguns convites. Tente novamente.' }
+  }
 }
 
 // ── Passo 6 — Concluir onboarding ────────────────────────────────────────────
