@@ -2,12 +2,20 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useActionState, useRef } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { cadastrar, type CadastroState } from './actions'
 
 export default function CadastroPage() {
+  const router = useRouter()
   const submitted = useRef(false)
   const [state, action, pending] = useActionState<CadastroState, FormData>(cadastrar, null)
+
+  useEffect(() => {
+    if (state && 'success' in state && state.success) {
+      router.push('/onboarding')
+    }
+  }, [state, router])
 
   return (
     <div className="flex min-h-screen">
@@ -106,7 +114,7 @@ export default function CadastroPage() {
               />
             </div>
 
-            {state?.error && (
+            {state && 'error' in state && state.error && (
               <p role="alert" className="text-sm text-red-600">{state.error}</p>
             )}
 

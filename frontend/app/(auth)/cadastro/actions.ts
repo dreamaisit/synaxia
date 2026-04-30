@@ -1,11 +1,10 @@
 'use server'
 
-import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
 
-export type CadastroState = { error?: string } | null
+export type CadastroState = { error?: string } | { success: true } | null
 
 export async function cadastrar(
   _prev: CadastroState,
@@ -40,5 +39,5 @@ export async function cadastrar(
     return { error: 'Conta criada. Acesse em /login para entrar.' }
   }
 
-  redirect('/onboarding')
+  return { success: true as const }
 }
